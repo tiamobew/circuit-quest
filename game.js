@@ -126,7 +126,7 @@ const stages = [
    q:'อะไรทำให้เกิดลัดวงจรในผังเดิม',
    answers:['หลอดไฟอยู่แถวล่าง','วงจรมีจุดแยกมากกว่าหนึ่งจุด','มีแขนงสายไฟล้วนเชื่อมขั้วแบตเตอรี่ทั้งสองขั้ว'], key:2, explain:'แขนงสายไฟล้วนเป็นเส้นทางความต้านทานต่ำที่เลี่ยงหลอดไฟ', goal:'repair'},
   {title:'ออกแบบสวนพลังไฟ', level:'ท้าทาย', setup:{}, tools:circuitParts,
-   task:'เริ่มจากกระดานเปล่า เติมบล็อกตามภาพให้หลอดไฟสองดวงอยู่คนละแขนง และมีพัดลมทำงานร่วมด้วย',
+   task:'ออกแบบวงจรจากกระดานเปล่า ให้หลอดไฟสองดวงอยู่คนละแขนง และมีพัดลมทำงานร่วมด้วย',
    lesson:'เริ่มจากวาดผัง กำหนดตำแหน่งแหล่งจ่ายและจุดแยก แล้วไล่เส้นทางจากขั้วหนึ่งผ่านโหลดกลับสู่อีกขั้ว',
    hint:'ใช้ผังไฟถนนแล้วแทนสายตรงในแขนงใดแขนงหนึ่งด้วยพัดลม ให้หลอดสองดวงอยู่คนละแขนงเหมือนเดิม',
    q:'เมื่อถอดหลอดที่ต่ออนุกรมกับพัดลมในแขนงเดียวกัน พัดลมจะเป็นอย่างไร',
@@ -190,10 +190,15 @@ function turnsToTarget(part, expected) {
 }
 
 function stageTargets(stage) {
-  const solution = stage.pattern || stageSolutions[stage.goal];
+  if (stage.goal === 'final' || stage.goal === 'assessment') return [];
+  const solution = stageSolutions[stage.goal];
   if (!solution) return [];
   return Object.entries(solution).filter(([index, expected]) => turnsToTarget(stage.setup[index], expected) !== 0)
-    .map(([index, expected], number) => ({index:Number(index), number:number + 1, expected}));
+    .map(([index, expected], number) => {
+      const kind = expected?.kind === 'wire' && expected.rotation % 2 ? 'wireV' : expected?.kind;
+      const label = !kind ? 'ลบสายไฟทางลัด' : (stage.setup[index] ? 'เปลี่ยนเป็น ' : 'เติม ') + PARTS[kind][0];
+      return {index:Number(index), number:number + 1, expected, label};
+    });
 }
 
 function analyze(board, switchOpen, width = WIDTH) {
@@ -387,7 +392,6 @@ function startGame() {
     const fixed = targets.size > 0;
     const guides = fixed || currentStage().goal === 'match' ? [] : placementGuide(board, previewKind, previewRotation, columns);
     const guideCount = guides.filter(turns => turns !== null).length;
-    let number = 0;
     const target = board[rotationTarget];
     const desired = targets.get(rotationTarget);
     const targetTurns = !target ? null : desired ? turnsToTarget(target, desired.expected) :
@@ -399,13 +403,19 @@ function startGame() {
       fixed ? 'ทำจุดที่มีเลขให้ครบ แตะบล็อกที่วางแล้วเพื่อหมุนได้' :
       !previewKind ? 'เลือกบล็อกเพื่อดูช่องที่ต่อขั้วได้' :
       !board.some(Boolean) ? 'กระดานยังว่าง วางแผ่นแรกในช่องใดก็ได้' :
-      guideCount ? 'แตะช่องที่มีเลขเพื่อวาง หรือแตะบล็อกที่วางแล้วเพื่อเลือกหมุน' :
+      guideCount ? 'แตะช่องที่ไฮไลต์เพื่อวาง หรือแตะบล็อกที่วางแล้วเพื่อเลือกหมุน' :
       'ยังไม่มีช่องว่างที่ต่อขั้วกับบล็อกนี้ได้';
     if (!get('placement-help').hidden) {
       get('ready-key').textContent = fixed ? '✓ ทำถูกแล้ว' : '✓ วางได้เลย';
       get('placement-count').textContent = fixed ? (currentStage().goal === 'repair' ? 'แก้แล้ว ' : 'เติมแล้ว ') +
         completedTargets() + '/' + targets.size + ' จุด' : target ? 'เลือกหมุน ' + PARTS[target.kind][0] :
-        'ช่องแนะนำ ' + guideCount + ' จุด';
+        'เลือกตำแหน่งวางได้เอง';
+      for (const button of get('stage-action-points').children) {
+        const goal = targets.get(Number(button.dataset.target));
+        const done = turnsToTarget(board[goal.index], goal.expected) === 0;
+        button.classList.toggle('point-done',done);
+        button.textContent = (done ? '✓ ' : '') + 'จุด ' + goal.number + ' · ' + goal.label;
+      }
       if (status.textContent !== guidance) status.textContent = guidance;
     }
     get('board').replaceChildren(...board.map((part, i) => {
@@ -428,26 +438,29 @@ function startGame() {
       const required = targets.get(i);
       const correct = required && turnsToTarget(part, required.expected) === 0;
       const turns = required ? turnsToTarget(part || (previewKind && tile(previewKind, previewRotation)), required.expected) : guides[i];
-      const point = required ? required.number : turns == null ? 0 : ++number;
       const action = correct ? '✓' : required && !required.expected ? 'ลบ' :
         turns === 0 ? (required ? 'วาง' : '✓') : turns ? '↻ ' + 90 * turns + '°' : part ? '!' : '';
-      const placement = !point ? '' : (required ? ' จุดที่ต้องทำ ' : ' จุดแนะนำ ') + point +
+      const placement = (required ? ' จุด ' + required.number + ' ' + required.label : '') +
         (correct ? ' ถูกต้องแล้ว' : turns ? ' หมุนตามเข็มนาฬิกา ' + 90 * turns + ' องศา' :
-          required && !required.expected ? ' ลบสายไฟ' : turns === 0 ? ' วางได้เลย' : '');
+          turns === 0 ? ' วางได้เลย' : '');
       cell.setAttribute('aria-label', 'แถว ' + (Math.floor(i / columns) + 1) + ' ช่อง ' + (i % columns + 1) +
         (part ? ' ' + PARTS[part.kind][0] + ' มุม ' + part.rotation * 90 + ' องศา' : ' ว่าง') +
         (active ? ' ทำงาน' : '') + placement);
-      if (point) {
+      if (required || turns != null) {
         if (required) cell.dataset.fixedTarget = correct ? 'correct' : turns ? 'rotate' : part ? 'wrong' : 'pending';
         if (!part && turns != null && !correct) cell.dataset.guide = turns === 0 ? 'ready' : 'rotate';
-        const badge = item('span', String(point));
-        badge.className = 'placement-number';
-        badge.setAttribute('aria-hidden','true');
-        const marker = item('span',action);
-        marker.className = 'placement-marker';
-        marker.setAttribute('aria-hidden', 'true');
-        cell.append(badge);
-        if (action) cell.append(marker);
+        if (required) {
+          const badge = item('span', String(required.number));
+          badge.className = 'placement-number';
+          badge.setAttribute('aria-hidden','true');
+          cell.append(badge);
+        }
+        if (action) {
+          const marker = item('span',action);
+          marker.className = 'placement-marker';
+          marker.setAttribute('aria-hidden','true');
+          cell.append(marker);
+        }
       }
       if (active) {
         cell.append(poweredDevice(part.kind));
@@ -472,6 +485,27 @@ function startGame() {
   }
   function completedTargets() {
     return [...targets.values()].filter(({index, expected}) => turnsToTarget(board[index], expected) === 0).length;
+  }
+  function renderStageAction(stage) {
+    const guided = targets.size > 0;
+    get('stage-action-title').textContent = guided ? (stage.goal === 'repair' ? 'จุดที่ต้องแก้ · ลบสายไฟทางลัด' :
+      stage.goal === 'material' ? 'จุดที่ต้องเปลี่ยน · ทดลองตัวนำ' : 'จุดที่ต้องเติมในด่านนี้') :
+      stage.goal === 'assessment' ? 'สร้างวงจรตามภาพโจทย์' : 'สร้างวงจรด้วยตัวเอง';
+    get('stage-action-text').textContent = stage.goal === 'repair' ?
+      'ทดสอบวงจรเดิมก่อน แล้วใช้ยางลบที่จุด 1 และทดสอบใหม่' : stage.goal === 'material' ?
+      'ทดสอบพลาสติกก่อน แล้วเปลี่ยนเป็นคลิปโลหะที่จุด 1 และทดสอบอีกครั้ง' : stage.task;
+    get('stage-action').classList.toggle('guided-action',guided);
+    get('stage-action-points').replaceChildren(...[...targets.values()].map(target => {
+      const button = item('button','จุด ' + target.number + ' · ' + target.label);
+      button.type = 'button';
+      button.dataset.target = target.index;
+      button.onclick = () => {
+        const cell = get('board').children[target.index];
+        cell.scrollIntoView({block:'center',inline:'nearest'});
+        cell.focus({preventScroll:true});
+      };
+      return button;
+    }));
   }
   function renderFlow() {
     const boardElement = get('board');
@@ -720,6 +754,7 @@ function startGame() {
     get('activity').classList.toggle('free-activity', free);
     get('placement-help').hidden = matching;
     get('reference').hidden = !assessment && stage.goal !== 'final';
+    get('reference-title').textContent = assessment ? 'ภาพวงจรโจทย์' : 'ภาพตัวอย่างวงจร';
     get('lesson-panel').hidden = assessment;
     get('hint-panel').hidden = assessment;
     if (assessment) renderReference(stage);
@@ -734,6 +769,7 @@ function startGame() {
       const index = remap(target.index);
       return [index,{...target,index}];
     }));
+    renderStageAction(stage);
     board = Array(columns * rows).fill(null);
     for (const [index, part] of Object.entries(stage.setup)) board[remap(Number(index))] = part;
     get('board-scroll').scrollLeft = 0;
