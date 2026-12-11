@@ -265,7 +265,7 @@ function meetsGoal(goal, board, result, switchOpen, observations) {
   }
 }
 
-function matchesAssessment(type, board, result) {
+function matchesAssessment(type, board, result, width = WIDTH) {
   const {paths, powered, shorted} = result;
   if (shorted || !paths.length) return false;
   const used = new Set(paths.flatMap(path => path.cells));
@@ -274,7 +274,7 @@ function matchesAssessment(type, board, result) {
     if (part.kind !== 'battery' && !used.has(index)) return false;
     return PARTS[part.kind][1].every(port => {
       const direction = (port + part.rotation) % 4;
-      const other = board[neighbor(index, direction, WIDTH, board.length)];
+      const other = board[neighbor(index, direction, width, board.length)];
       return other && PARTS[other.kind][1].some(endpoint =>
         (endpoint + other.rotation) % 4 === (direction + 2) % 4);
     });
@@ -450,15 +450,25 @@ function startGame() {
         if (action) cell.append(marker);
       }
       if (active) {
-        const effect = item('span', PARTS[part.kind][4]);
-        effect.className = 'effect';
-        effect.setAttribute('aria-hidden', 'true');
-        cell.append(effect);
+        cell.append(poweredDevice(part.kind));
       }
       cell.onclick = () => selectCell(i);
       return cell;
     }));
     renderFlow();
+  }
+  function poweredDevice(kind) {
+    const effect = item('span','');
+    effect.className = 'effect';
+    effect.setAttribute('aria-hidden','true');
+    if (kind === 'fan') {
+      effect.classList.add('running-fan');
+      effect.append(item('i',''));
+    } else if (kind === 'bulb') {
+      effect.classList.add('running-bulb');
+      effect.append(item('i',''));
+    } else effect.textContent = PARTS[kind][4];
+    return effect;
   }
   function completedTargets() {
     return [...targets.values()].filter(({index, expected}) => turnsToTarget(board[index], expected) === 0).length;
@@ -706,8 +716,7 @@ function startGame() {
     get('board-area').hidden = matching;
     get('board-size').hidden = !free;
     get('board-scroll').classList.toggle('expandable-board', free);
-    get('board-scroll').tabIndex = free ? 0 : -1;
-    get('board-scroll').setAttribute('aria-label', 'พื้นที่เลื่อนกระดานวงจร');
+    get('board-scroll').setAttribute('aria-label', 'กรอบกระดานวงจร');
     get('activity').classList.toggle('free-activity', free);
     get('placement-help').hidden = matching;
     get('reference').hidden = !assessment && stage.goal !== 'final';
@@ -716,12 +725,17 @@ function startGame() {
     if (assessment) renderReference(stage);
     if (stage.goal === 'final') renderReference({pattern:stageSolutions.final,
       description:'วงจรขนานสองแขนง แขนงบนมีหลอดไฟ แขนงล่างมีหลอดไฟต่อกับพัดลม'});
-    targets = new Map(stageTargets(stage).map(target => [target.index,target]));
     get('circuit-tools').hidden = matching;
     get('lab-title').textContent = matching ? 'โต๊ะจับคู่สัญลักษณ์' : 'โต๊ะประกอบวงจร';
-    columns = free ? 8 : WIDTH;
-    rows = HEIGHT;
-    board = Array.from({length:columns * rows}, (_, i) => stage.setup[i] || null);
+    columns = free ? 10 : 8;
+    rows = free ? 7 : 6;
+    const remap = index => Math.floor(index / WIDTH) * columns + index % WIDTH;
+    targets = new Map(stageTargets(stage).map(target => {
+      const index = remap(target.index);
+      return [index,{...target,index}];
+    }));
+    board = Array(columns * rows).fill(null);
+    for (const [index, part] of Object.entries(stage.setup)) board[remap(Number(index))] = part;
     get('board-scroll').scrollLeft = 0;
     updateBoardSize();
     selected = stage.tools[0];
@@ -750,6 +764,7 @@ function startGame() {
   }
   function updateBoardSize() {
     get('board').style.setProperty('--board-columns', columns);
+    get('board').style.setProperty('--board-rows', rows);
     get('board').setAttribute('aria-label','กระดานวงจร ' + columns + ' คอลัมน์ ' + rows + ' แถว');
     get('board-dimensions').textContent = columns + ' คอลัมน์ × ' + rows + ' แถว';
     get('add-columns').disabled = columns >= MAX_COLUMNS;
@@ -819,12 +834,12 @@ function startGame() {
     const contains = (path, kind) => path.cells.some(i => board[i].kind === kind);
     if (stage.goal === 'material' && !paths.length && board.some(part => part?.kind === 'plastic')) {
       const metalBoard = board.map(part => part?.kind === 'plastic' ? {...part, kind:'metal'} : part);
-      observations.insulator ||= analyze(metalBoard, switchOpen).paths.some(path =>
+      observations.insulator ||= analyze(metalBoard, switchOpen, columns).paths.some(path =>
         contains(path,'plastic') && contains(path,'bulb'));
     }
     if (stage.goal === 'fan') {
-      const closed = switchOpen ? analyze(board, false) : result;
-      const open = switchOpen ? result : analyze(board, true);
+      const closed = switchOpen ? analyze(board, false, columns) : result;
+      const open = switchOpen ? result : analyze(board, true, columns);
       const fanControlled = [...closed.powered].some(i => board[i].kind === 'fan' && !open.powered.has(i)) &&
         !open.shorted && closed.paths.some(path => contains(path,'switch') && contains(path,'fan'));
       if (fanControlled) observations[switchOpen ? 'fanOff' : 'fanOn'] = true;
@@ -841,7 +856,7 @@ function startGame() {
     if (!finished) message += ' ทำถูกแล้ว ' + filled + '/' + targets.size + ' จุด';
     get('power').textContent = result.limited ? 'ตรวจได้ไม่ครบ' : sources === 1 ? status : 'ตรวจแหล่งจ่าย';
     if (stage.goal === 'assessment' && grade) {
-      const correct = finished && matchesAssessment(stage.type, board, result);
+      const correct = finished && matchesAssessment(stage.type, board, result, columns);
       get('feedback').dataset.tone = correct ? 'right' : 'wrong';
       get('feedback').textContent = correct ? 'ผ่านข้อนี้แล้ว! ' + stage.explanation :
         'ยังไม่ตรงกับภาพ ลองตรวจจำนวนอุปกรณ์และเส้นทางของแต่ละแขนง แล้วทดสอบอีกครั้ง';
