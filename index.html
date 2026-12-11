@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="เกมต่อวงจรไฟฟ้าสำหรับนักเรียน ป.6">
 <title>เมืองจิ๋ว พลังไฟ</title>
-<link rel="stylesheet" href="style.css">
-<script src="game.js" defer></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="game.js?v=3" defer></script>
 </head>
 <body>
-<header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ</div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><span id="progress">ผ่าน 0 / 8 ด่าน</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
+<header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ</div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><span id="progress">ผ่าน 0 / 9 ด่าน</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
 <main>
 <section class="hero">
 <div><p class="eyebrow">ห้องทดลองวิทยาศาสตร์ · ป.6</p><h1>เมืองจิ๋ว <em>พลังไฟ</em></h1><p>เลือกบล็อก ต่อวงจร แล้วปลุกเมืองให้ทำงาน!</p></div>
@@ -36,10 +36,11 @@
 <button id="next" class="primary" hidden>ไปด่านถัดไป</button>
 </section>
 <section class="panel lab">
-<div class="lab-heading"><div><h2>โต๊ะประกอบวงจร</h2><p>ลากบล็อกไปวาง หรือเลือกบล็อกแล้วแตะช่อง</p></div><span id="power">ยังไม่ทดสอบ</span></div>
+<div class="lab-heading"><div><h2 id="lab-title">โต๊ะประกอบวงจร</h2><p>ลากบล็อกไปวาง หรือเลือกบล็อกแล้วแตะช่อง</p></div><span id="power">ยังไม่ทดสอบ</span></div>
 <div id="palette" aria-label="แผ่นสัญลักษณ์"></div>
+<div id="matches" hidden aria-label="ภาพอุปกรณ์ไฟฟ้า"></div>
 <div id="board" aria-label="กระดานวงจร 6 คอลัมน์ 5 แถว"></div>
-<div class="tools">
+<div class="tools" id="circuit-tools">
 <button id="rotate">หมุน 90°</button><button id="erase">ยางลบ</button><button id="switch" class="toggle" aria-pressed="true">ปิดวงจร · ON</button><button id="reset">คืนค่าเริ่มต้น</button>
 <button id="run" class="primary">⚡ ทดสอบวงจร</button>
 </div><p id="result" role="status"></p>
@@ -48,7 +49,7 @@
 <section id="award" class="panel" hidden><h2>ใบประกาศนักต่อวงจร</h2><button id="make-award" class="primary">สร้างใบประกาศ</button></section>
 </div>
 <section class="panel worksheet" id="worksheet"><div class="lab-heading"><div><h2>ใบงานนักทดลอง</h2><p>ชื่อ __________________ ชั้น ______ เลขที่ ______</p></div><button data-print="worksheet">พิมพ์ใบงาน</button></div><p>วาดวงจรหรือเขียนคำทำนายก่อนทดสอบ แล้วบันทึกสิ่งที่สังเกตพร้อมอธิบายเหตุผล</p><ol id="papers"></ol></section>
-<section class="panel certificate" id="certificate" hidden><div aria-hidden="true">⚡</div><h2>ใบประกาศนักต่อวงจร</h2><p>มอบให้</p><p id="recipient"></p><p>ผ่านภารกิจเมืองจิ๋ว พลังไฟ ครบทั้ง 8 ด่าน</p><p id="awarded-time"></p><p id="awarded-date"></p><button data-print="certificate">พิมพ์หรือบันทึกเป็น PDF</button></section>
+<section class="panel certificate" id="certificate" hidden><div aria-hidden="true">⚡</div><h2>ใบประกาศนักต่อวงจร</h2><p>มอบให้</p><p id="recipient"></p><p>ผ่านภารกิจเมืองจิ๋ว พลังไฟ ครบทั้ง 9 ด่าน</p><p id="awarded-time"></p><p id="awarded-date"></p><button data-print="certificate">พิมพ์หรือบันทึกเป็น PDF</button></section>
 <footer>วงจรในเกมเป็นการจำลองเพื่อการเรียนรู้ · <a href="https://www.niets.or.th/th/catalog/view/630">คลังข้อสอบ O-NET ของ สทศ.</a></footer>
 </main>
 </body>

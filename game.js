@@ -15,11 +15,29 @@ const PARTS = {
   pump: ['เครื่องสูบน้ำ', [1, 3], 'M0 24H13 M35 24H48', '<circle cx="24" cy="24" r="11"/><text x="24" y="28" text-anchor="middle" font-size="10" fill="currentColor" stroke="none">M</text>', '💧']
 };
 const LOADS = Object.keys(PARTS).filter(key => PARTS[key][4]);
+const circuitParts = Object.keys(PARTS);
+PARTS.pack = ['แบตเตอรี่', [], 'M0 24H11 M17 24H21 M27 24H31 M37 24H48 M11 17V31 M17 10V38 M21 17V31 M27 10V38 M31 17V31 M37 10V38'];
+PARTS.open = ['สวิตช์เปิด', [], 'M0 24H12 M36 24H48 M12 24L32 12', PARTS.switch[3]];
+const matches = [
+  ['wire','สายไฟ','wire-image','เส้นตรงแทนสายไฟที่เชื่อมอุปกรณ์เข้าด้วยกัน'],
+  ['bulb','หลอดไฟ','💡','วงกลมมีกากบาทแทนหลอดไฟ'],
+  ['battery','เซลล์ไฟฟ้า 1 เซลล์','🔋','เส้นยาว–สั้นหนึ่งคู่แทนเซลล์ไฟฟ้า เส้นยาวคือขั้วบวก'],
+  ['pack','แบตเตอรี่หลายเซลล์','🔋🔋🔋','เส้นยาว–สั้นหลายคู่แทนแบตเตอรี่ที่มีหลายเซลล์'],
+  ['open','สวิตช์เปิด · OFF','open-image','หน้าสัมผัสแยกกัน ทำให้ทางเดินกระแสไฟฟ้าขาด'],
+  ['switch','สวิตช์ปิด · ON','closed-image','หน้าสัมผัสแตะกัน กระแสจึงไหลได้เมื่อส่วนอื่นต่อครบ'],
+  ['cross','จุดต่อสายไฟ','joint-image','จุดทึบที่ทางแยกแสดงว่าสายไฟเชื่อมกัน'],
+  ['fan','มอเตอร์ไฟฟ้า','🌀','วงกลมตัว M แทนมอเตอร์ เช่น มอเตอร์ในพัดลม']
+];
 const tile = (kind, rotation = 0) => ({kind, rotation});
 const loop = {0:tile('bend',1), 1:tile('battery'), 2:tile('wire'), 3:tile('bend',2),
   6:tile('wire',1), 9:tile('wire',1), 12:tile('bend'), 13:tile('wire'), 14:tile('wire'), 15:tile('bend',3)};
 const branch = {...loop, 6:tile('tee',1), 7:tile('wire'), 8:tile('wire'), 9:tile('tee',3)};
 const stages = [
+  {title:'จับคู่สัญลักษณ์ไฟฟ้า', level:'ง่าย', setup:{}, tools:['pack','open','fan','bulb','cross','wire','switch','battery'],
+   task:'ลากแผ่นสัญลักษณ์ไปวางใต้ภาพที่ตรงกัน หรือแตะแผ่นแล้วแตะช่องใต้ภาพ จับคู่ให้ครบ 8 ภาพ',
+   lesson:'สายไฟใช้เส้นตรง หลอดไฟใช้วงกลมมีกากบาท เซลล์ไฟฟ้าใช้เส้นยาว–สั้นหนึ่งคู่ ส่วนแบตเตอรี่หลายเซลล์ใช้หลายคู่',
+   hint:'สวิตช์เปิดจะมีช่องว่างในแผนภาพ สวิตช์ปิดมีเส้นเชื่อมตลอด จุดทึบแสดงจุดต่อสายไฟ และตัว M ใช้แทนมอเตอร์',
+   q:'วาดสัญลักษณ์สายไฟ หลอดไฟ เซลล์ไฟฟ้า แบตเตอรี่ สวิตช์ทั้งสองสถานะ จุดต่อสายไฟ และมอเตอร์', goal:'match'},
   {title:'ปลุกหลอดไฟ', level:'ง่าย', setup:{...loop,13:null}, tools:['bulb','wire','bend','battery'],
    task:'วางหลอดไฟในช่องว่างแถวล่างให้เป็นวงจรปิด แล้วทดสอบให้หลอดสว่าง',
    lesson:'แบตเตอรี่เป็นแหล่งพลังงาน วงจรปิดมีทางต่อเนื่องจากขั้วหนึ่งผ่านหลอดไฟกลับไปยังอีกขั้ว',
@@ -62,13 +80,13 @@ const stages = [
    hint:'ทดสอบผังเดิม จากนั้นใช้ยางลบลบสายตรงระหว่างทางแยกในแถว 2 แล้วทดสอบใหม่',
    q:'อะไรทำให้เกิดลัดวงจรในผังเดิม',
    answers:['หลอดไฟอยู่แถวล่าง','วงจรมีจุดแยกมากกว่าหนึ่งจุด','มีแขนงสายไฟล้วนเชื่อมขั้วแบตเตอรี่ทั้งสองขั้ว'], key:2, explain:'แขนงสายไฟล้วนเป็นเส้นทางความต้านทานต่ำที่เลี่ยงหลอดไฟ', goal:'repair'},
-  {title:'ออกแบบสวนพลังไฟ', level:'ท้าทาย', setup:{}, tools:Object.keys(PARTS),
+  {title:'ออกแบบสวนพลังไฟ', level:'ท้าทาย', setup:{}, tools:circuitParts,
    task:'เริ่มจากกระดานเปล่า ออกแบบวงจรขนานให้หลอดไฟอย่างน้อยสองดวงอยู่คนละแขนง และมีพัดลมทำงานร่วมด้วย',
    lesson:'เริ่มจากวาดผัง กำหนดตำแหน่งแหล่งจ่ายและจุดแยก แล้วไล่เส้นทางจากขั้วหนึ่งผ่านโหลดกลับสู่อีกขั้ว',
    hint:'ใช้ผังไฟถนนแล้วแทนสายตรงในแขนงใดแขนงหนึ่งด้วยพัดลม ให้หลอดสองดวงอยู่คนละแขนงเหมือนเดิม',
    q:'เมื่อถอดหลอดที่ต่ออนุกรมกับพัดลมในแขนงเดียวกัน พัดลมจะเป็นอย่างไร',
    answers:['หยุด เพราะแขนงนั้นกลายเป็นวงจรเปิด','หมุนเร็วขึ้นทันที','ทำงานต่อได้เพราะอีกแขนงยังติด'], key:0, explain:'แขนงอื่นอาจทำงานต่อได้ แต่พัดลมอยู่ในแขนงเดียวกับหลอดที่ถูกถอด', goal:'final'},
-  {title:'ทดลองอิสระ', level:'ห้องทดลอง', setup:{}, tools:Object.keys(PARTS),
+  {title:'ทดลองอิสระ', level:'ห้องทดลอง', setup:{}, tools:circuitParts,
    task:'สร้างวงจรของตัวเอง ทดลองเปลี่ยนแผ่นและสังเกตว่าอุปกรณ์ใดทำงาน',
    lesson:'แผ่นที่มีขั้วหันเข้าหากันจึงเชื่อมต่อกัน ใช้ถ่านไฟฉายหนึ่งแผ่นต่อวงจร',
    hint:'เริ่มจากแบตเตอรี่ หลอดไฟ สายตรง และสายงอ 4 มุม'}
@@ -154,7 +172,8 @@ function startGame() {
   const get = id => document.getElementById(id);
   const stageCount = stages.length - 1;
   let passed = 0;
-  let player = '', startedAt = 0, completedAt = 0, muted = false, audio;
+  let player = '', startedAt = 0, completedAt = 0, legacyPassed = 0, muted = false, audio;
+  let matched = new Set();
   const progressByName = new Map();
   let current, board, selected, rotation, switchOpen, observations, result;
   const currentStage = () => stages[current];
@@ -166,7 +185,7 @@ function startGame() {
   function save() {
     const progress = {passed, startedAt, completedAt};
     progressByName.set(player, progress);
-    try { localStorage.setItem('circuit-quest-v2:' + player, JSON.stringify(progress)); }
+    try { localStorage.setItem('circuit-quest-v3:' + player, JSON.stringify(progress)); }
     catch { /* Progress remains available while the page is open. */ }
   }
   function formatTime(milliseconds) {
@@ -254,9 +273,14 @@ function startGame() {
     get('board').children[index].focus({preventScroll:true});
   }
   function renderTools() {
+    const matching = currentStage().goal === 'match';
     get('palette').replaceChildren(...currentStage().tools.map(kind => {
       const button = item('button', '');
-      button.innerHTML = symbol(kind, selected === kind ? rotation : 0, switchOpen) + PARTS[kind][0];
+      button.innerHTML = symbol(kind, selected === kind ? rotation : 0, switchOpen);
+      if (matching) {
+        button.setAttribute('aria-label', 'แผ่นสัญลักษณ์ ' + (currentStage().tools.indexOf(kind) + 1));
+        button.disabled = matched.has(kind);
+      } else button.append(PARTS[kind][0]);
       button.dataset.kind = kind;
       button.dataset.part = kind;
       button.draggable = false;
@@ -275,6 +299,57 @@ function startGame() {
     get('switch').textContent = switchOpen ? 'วงจรเปิด · OFF' : 'วงจรปิด · ON';
     get('switch').setAttribute('aria-pressed', String(!switchOpen));
     get('switch').disabled = !board.some(part => part?.kind === 'switch');
+  }
+  function renderMatches() {
+    get('matches').replaceChildren(...matches.map(([kind, label, picture]) => {
+      const card = item('div','');
+      card.className = 'match-card';
+      const visual = item('span', picture.endsWith('-image') ? '' : picture);
+      visual.className = 'match-visual ' + (picture.endsWith('-image') ? picture : '');
+      visual.setAttribute('aria-hidden','true');
+      const slot = item('button','วางแผ่นตรงนี้');
+      slot.className = 'match-slot';
+      slot.dataset.match = kind;
+      slot.setAttribute('aria-label', 'วางสัญลักษณ์ใต้ภาพ ' + label);
+      if (matched.has(kind)) {
+        slot.innerHTML = symbol(kind) + '✓';
+        slot.disabled = true;
+      }
+      slot.onclick = () => checkMatch(kind);
+      card.append(visual,item('strong',label),slot);
+      return card;
+    }));
+  }
+  function checkMatch(kind) {
+    if (!selected || matched.has(kind)) return;
+    const [, label, , explanation] = matches.find(match => match[0] === kind);
+    const right = selected === kind;
+    answerSound(right);
+    get('feedback').dataset.tone = right ? 'right' : 'wrong';
+    if (!right) {
+      get('feedback').textContent = 'ยังไม่ตรงกับภาพ ' + label + ' ลองเปลี่ยนแผ่นนะ';
+      buddy('think','ลองดูรูปร่างของสัญลักษณ์ หรือเปิดคำใบ้ได้เลย');
+      return;
+    }
+    matched.add(kind);
+    selected = null;
+    renderMatches();
+    renderTools();
+    get('power').textContent = 'ตรงกัน ' + matched.size + ' / ' + matches.length;
+    get('feedback').textContent = 'ถูกต้อง! ' + explanation;
+    buddy('happy', explanation);
+    if (matched.size === matches.length) {
+      if (passed === 0) {
+        passed = legacyPassed + 1;
+        if (passed === stageCount) completedAt = Date.now();
+        save();
+        updateTimer();
+      }
+      get('feedback').textContent = 'ผ่านด่านแล้ว! จับคู่ถูกครบทั้ง ' + matches.length + ' ภาพ';
+      get('next').hidden = false;
+      renderNav();
+      get('next').focus();
+    } else get('palette').querySelector('button:not(:disabled)').focus({preventScroll:true});
   }
   const palette = get('palette');
   let drag = null;
@@ -299,7 +374,7 @@ function startGame() {
     drag.ghost.style.left = event.clientX + 'px';
     drag.ghost.style.top = event.clientY + 'px';
     drag.target?.classList.remove('drop-target');
-    drag.target = document.elementFromPoint(event.clientX,event.clientY)?.closest('.cell');
+    drag.target = document.elementFromPoint(event.clientX,event.clientY)?.closest('.cell, .match-slot:not(:disabled)');
     drag.target?.classList.add('drop-target');
   });
   function stopDrag(event) {
@@ -313,7 +388,8 @@ function startGame() {
     if (event.type === 'pointerup' && target) {
       if (selected !== block.dataset.kind) rotation = 0;
       selected = block.dataset.kind;
-      place(Number(target.dataset.index));
+      if (target.dataset.match) checkMatch(target.dataset.match);
+      else place(Number(target.dataset.index));
     }
   }
   window.addEventListener('pointerup', stopDrag);
@@ -337,6 +413,13 @@ function startGame() {
   function load(index) {
     current = index;
     const stage = currentStage();
+    const matching = stage.goal === 'match';
+    matched = new Set();
+    get('matches').hidden = !matching;
+    get('palette').classList.toggle('match-palette', matching);
+    get('board').hidden = matching;
+    get('circuit-tools').hidden = matching;
+    get('lab-title').textContent = matching ? 'โต๊ะจับคู่สัญลักษณ์' : 'โต๊ะประกอบวงจร';
     board = Array.from({length:WIDTH * HEIGHT}, (_, i) => stage.setup[i] || null);
     selected = stage.tools[0];
     rotation = 0;
@@ -351,6 +434,10 @@ function startGame() {
     get('next').hidden = index >= passed;
     get('next').textContent = index === stageCount - 1 ? 'ไปสร้างใบประกาศ' : 'ไปด่านถัดไป';
     invalidate();
+    if (matching) {
+      renderMatches();
+      get('power').textContent = 'ตรงกัน 0 / ' + matches.length;
+    }
     renderTools();
     renderNav();
     buddy('ready', 'มาลองภารกิจ ' + stage.title + ' กัน! แตะ «ขอคำใบ้» ได้ทุกเมื่อ');
@@ -439,7 +526,8 @@ function startGame() {
   }
   get('next').onclick = () => {
     if (current === stageCount - 1) get('make-award').focus();
-    else { load(current + 1); get('title').scrollIntoView({block:'nearest'}); }
+    else if (current === 0 && passed === stageCount) get('make-award').focus();
+    else { load(current === 0 ? Math.max(1, passed) : current + 1); get('title').scrollIntoView({block:'nearest'}); }
   };
   get('make-award').onclick = () => {
     if (!player || passed !== stageCount) return;
@@ -468,7 +556,15 @@ function startGame() {
     }
     player = name;
     let saved = progressByName.get(player);
-    try { saved ||= JSON.parse(localStorage.getItem('circuit-quest-v2:' + player) || 'null'); }
+    legacyPassed = 0;
+    try {
+      saved ||= JSON.parse(localStorage.getItem('circuit-quest-v3:' + player) || 'null');
+      if (!saved?.passed) {
+        const older = JSON.parse(localStorage.getItem('circuit-quest-v2:' + player) || 'null');
+        if (Number.isInteger(older?.passed)) legacyPassed = Math.max(0,Math.min(stageCount - 1,older.passed));
+        saved ||= older && {passed:0, startedAt:older.startedAt};
+      }
+    }
     catch { /* Continue with in-memory progress. */ }
     passed = Number.isInteger(saved?.passed) ? Math.max(0, Math.min(stageCount,saved.passed)) : 0;
     startedAt = saved?.startedAt || Date.now();
@@ -486,7 +582,7 @@ function startGame() {
   get('change-player').onclick = () => {
     player = '';
     get('player').textContent = '';
-    get('progress').textContent = 'ผ่าน 0 / 8 ด่าน';
+    get('progress').textContent = 'ผ่าน 0 / ' + stageCount + ' ด่าน';
     get('timer').hidden = true;
     get('activity').hidden = true;
     get('certificate').hidden = true;
