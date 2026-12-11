@@ -20,14 +20,24 @@ PARTS.pack = ['แบตเตอรี่', [], 'M0 24H11 M17 24H21 M27 24H31 M
 PARTS.open = ['สวิตช์เปิด', [], 'M0 24H12 M36 24H48 M12 24L32 12', PARTS.switch[3]];
 const matches = [
   ['wire','สายไฟ','wire-image','เส้นตรงแทนสายไฟที่เชื่อมอุปกรณ์เข้าด้วยกัน'],
-  ['bulb','หลอดไฟ','💡','วงกลมมีกากบาทแทนหลอดไฟ'],
-  ['battery','เซลล์ไฟฟ้า 1 เซลล์','🔋','เส้นยาว–สั้นหนึ่งคู่แทนเซลล์ไฟฟ้า เส้นยาวคือขั้วบวก'],
-  ['pack','แบตเตอรี่หลายเซลล์','🔋🔋🔋','เส้นยาว–สั้นหลายคู่แทนแบตเตอรี่ที่มีหลายเซลล์'],
+  ['bulb','หลอดไฟ','bulb-image','วงกลมมีกากบาทแทนหลอดไฟ'],
+  ['battery','ถ่านไฟฉาย 1 ก้อน','battery-image','เส้นยาว–สั้นหนึ่งคู่แทนเซลล์ไฟฟ้า เส้นยาวคือขั้วบวก'],
+  ['pack','แบตเตอรี่ 3 เซลล์','pack-image','เส้นยาว–สั้นหลายคู่แทนแบตเตอรี่ที่มีหลายเซลล์'],
   ['open','สวิตช์เปิด · OFF','open-image','หน้าสัมผัสแยกกัน ทำให้ทางเดินกระแสไฟฟ้าขาด'],
   ['switch','สวิตช์ปิด · ON','closed-image','หน้าสัมผัสแตะกัน กระแสจึงไหลได้เมื่อส่วนอื่นต่อครบ'],
   ['cross','จุดต่อสายไฟ','joint-image','จุดทึบที่ทางแยกแสดงว่าสายไฟเชื่อมกัน'],
-  ['fan','มอเตอร์ไฟฟ้า','🌀','วงกลมตัว M แทนมอเตอร์ เช่น มอเตอร์ในพัดลม']
+  ['fan','มอเตอร์ไฟฟ้า','motor-image','วงกลมตัว M แทนมอเตอร์ เช่น มอเตอร์ในพัดลม']
 ];
+const devicePictures = {
+  'wire-image': '<i class="copper left"></i><i class="wire-coil"></i><i class="copper right"></i>',
+  'bulb-image': '<i class="bulb-glass"><b></b></i><i class="bulb-base"></i>',
+  'battery-image': '<i class="cell-body"><b>+</b></i>',
+  'pack-image': '<i class="holder-edge"></i>' + '<i class="cell-body"><b>+</b></i>'.repeat(3),
+  'open-image': '<i class="contact"></i><i class="contact"></i><i class="lever"></i>',
+  'closed-image': '<i class="contact"></i><i class="contact"></i><i class="lever"></i>',
+  'joint-image': '<i></i><i></i><b></b>',
+  'motor-image': '<i class="motor-shaft"></i><i class="motor-case"><b></b></i>'
+};
 const tile = (kind, rotation = 0) => ({kind, rotation});
 const loop = {0:tile('bend',1), 1:tile('battery'), 2:tile('wire'), 3:tile('bend',2),
   6:tile('wire',1), 9:tile('wire',1), 12:tile('bend'), 13:tile('wire'), 14:tile('wire'), 15:tile('bend',3)};
@@ -304,8 +314,9 @@ function startGame() {
     get('matches').replaceChildren(...matches.map(([kind, label, picture]) => {
       const card = item('div','');
       card.className = 'match-card';
-      const visual = item('span', picture.endsWith('-image') ? '' : picture);
-      visual.className = 'match-visual ' + (picture.endsWith('-image') ? picture : '');
+      const visual = item('span', '');
+      visual.className = 'match-visual ' + picture;
+      visual.innerHTML = devicePictures[picture];
       visual.setAttribute('aria-hidden','true');
       const slot = item('button','วางแผ่นตรงนี้');
       slot.className = 'match-slot';
