@@ -50,3 +50,33 @@ nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:1.2rem 0}nav button[aria-curren
 .motor-case b{right:12%;top:30%;width:20%;height:40%;border-radius:4px;background:#344a5b;box-shadow:inset 2px 1px #718796}
 .motor-shaft{left:69%;top:47%;width:17%;height:9%;border-radius:0 3px 3px 0;background:linear-gradient(#e7f0f6,#667888)}
 @media(max-width:480px){#matches{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.match-card{padding:.48rem .38rem}.match-slot{min-height:48px}}
+
+#palette.circuit-palette,#palette.match-palette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;width:100%;align-items:stretch}
+#palette.match-palette{padding:.6rem .45rem .75rem}
+#palette.match-palette button{min-width:0;min-height:58px}
+#palette.match-palette .symbol{width:44px;height:44px}
+#palette .device-block,.drag-ghost.device-block{display:grid;gap:.3rem;justify-items:stretch;align-content:center;min-width:0;height:100%;padding:.42rem .42rem .55rem;text-align:center;white-space:normal;font-size:.88rem;border-radius:14px;background:linear-gradient(155deg,#fff 12%,var(--block,#d8f0ff) 88%);box-shadow:inset 0 2px #fff,inset 0 -3px var(--shade,#91b8d2),0 4px var(--shade,#91b8d2),0 7px 8px #18395629}
+#palette .device-block[aria-pressed=true]{background:linear-gradient(150deg,#fff 5%,var(--block,#d8f0ff) 85%);outline:2px solid #1b65c2;outline-offset:2px}
+.part-face{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:stretch;width:100%}
+.part-face .match-visual,.part-diagram{width:100%;max-width:none;height:59px;min-width:0;border-radius:8px}
+.part-diagram{display:grid;place-items:center;background:#ffffff9e;box-shadow:inset 0 0 0 1px #17334c21}
+#palette .part-diagram .symbol,.drag-ghost .part-diagram .symbol{width:100%;height:100%;max-width:63px}
+#palette .symbol g,.part-diagram .symbol g,#board .symbol g{stroke-width:3.15px}
+.drag-ghost.device-block{width:150px;height:auto}
+#board{max-width:none;width:100%}
+#board .cell.tile{box-shadow:inset 0 2px #fff,inset 0 -5px var(--shade,#91b8d2),0 4px #102641}
+#board .cell.active[data-part=bulb]{box-shadow:inset 0 -4px #dc921d,0 0 10px #ffe868,0 0 21px #ffc738}
+#board .cell.short{box-shadow:inset 0 -4px #d77e75,0 0 8px #f9716c}
+.fan-stand{left:45%;top:65%;width:13%;height:24%;background:linear-gradient(90deg,#33465c,#94acbb 52%,#354e63);z-index:1}
+.fan-stand::after{content:"";position:absolute;bottom:-5%;left:-115%;width:330%;height:24%;border-radius:6px;background:linear-gradient(#647d90,#243e55)}
+.fan-cage{left:20%;top:7%;width:62%;height:67%;border-radius:50%;border:2px solid #355a73;background:repeating-conic-gradient(#355a739e 0 2deg,transparent 2deg 18deg),repeating-radial-gradient(circle,transparent 0 6px,#638398 7px 8px),#edf8ff;box-shadow:0 2px 3px #163c5b40;z-index:2}
+.fan-cage b{inset:13%;border-radius:50%;background:conic-gradient(from 30deg,#4c8aaf 0 48deg,transparent 48deg 120deg,#4c8aaf 120deg 168deg,transparent 168deg 240deg,#4c8aaf 240deg 288deg,transparent 288deg)}
+.fan-cage b::after{content:"";position:absolute;inset:37%;border-radius:50%;background:#244e6b}
+.turbine-image .fan-cage{border-color:transparent;background:transparent;box-shadow:none}
+.pump-case{left:18%;right:25%;top:44%;height:35%;border-radius:30% 30% 12% 12%;background:linear-gradient(#6cadda,#276187 65%,#143d60);box-shadow:2px 4px #193f584f}
+.pump-pipe{left:55%;right:13%;top:22%;height:52%;border:6px solid #698891;border-bottom:0;border-right:0;border-radius:10px 0 0 0}
+.paper-clip{left:22%;right:22%;top:28%;height:43%;border:3px solid #66818e;border-radius:35%;transform:rotate(-18deg);box-shadow:0 2px 2px #456474}
+.paper-clip::after{content:"";position:absolute;inset:4px 5px;border:2px solid #66818e;border-radius:40%}
+.plastic-strip{left:18%;right:18%;top:34%;height:36%;border:1px solid #a26621;border-radius:5px;background:linear-gradient(#ffedab,#eaab44 70%,#b77825);transform:rotate(-16deg);box-shadow:inset 0 2px #fff5c2,0 4px #a572334a}
+@media(max-width:1000px){#palette.circuit-palette{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){#palette.circuit-palette{grid-template-columns:repeat(2,minmax(0,1fr))}.lab{padding-inline:.55rem}.part-face .match-visual,.part-diagram{height:54px}#board{padding:5px;gap:3px}.cell{border-radius:7px}}

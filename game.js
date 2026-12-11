@@ -36,7 +36,17 @@ const devicePictures = {
   'open-image': '<i class="contact"></i><i class="contact"></i><i class="lever"></i>',
   'closed-image': '<i class="contact"></i><i class="contact"></i><i class="lever"></i>',
   'joint-image': '<i></i><i></i><b></b>',
-  'motor-image': '<i class="motor-shaft"></i><i class="motor-case"><b></b></i>'
+  'motor-image': '<i class="motor-shaft"></i><i class="motor-case"><b></b></i>',
+  'fan-image': '<i class="fan-stand"></i><i class="fan-cage"><b></b></i>',
+  'turbine-image': '<i class="fan-stand"></i><i class="fan-cage"><b></b></i>',
+  'pump-image': '<i class="pump-pipe"></i><i class="pump-case"></i>',
+  'metal-image': '<i class="paper-clip"></i>',
+  'plastic-image': '<i class="plastic-strip"></i>'
+};
+const circuitPictures = {
+  wire:'wire-image', bend:'wire-image', tee:'joint-image', cross:'joint-image',
+  battery:'battery-image', bulb:'bulb-image', fan:'fan-image', turbine:'turbine-image',
+  pump:'pump-image', metal:'metal-image', plastic:'plastic-image'
 };
 const tile = (kind, rotation = 0) => ({kind, rotation});
 const loop = {0:tile('bend',1), 1:tile('battery'), 2:tile('wire'), 3:tile('bend',2),
@@ -286,11 +296,23 @@ function startGame() {
     const matching = currentStage().goal === 'match';
     get('palette').replaceChildren(...currentStage().tools.map(kind => {
       const button = item('button', '');
-      button.innerHTML = symbol(kind, selected === kind ? rotation : 0, switchOpen);
+      const diagram = symbol(kind, selected === kind ? rotation : 0, switchOpen);
       if (matching) {
+        button.innerHTML = diagram;
         button.setAttribute('aria-label', 'แผ่นสัญลักษณ์ ' + (currentStage().tools.indexOf(kind) + 1));
         button.disabled = matched.has(kind);
-      } else button.append(PARTS[kind][0]);
+      } else {
+        const picture = kind === 'switch' ? (switchOpen ? 'open-image' : 'closed-image') : circuitPictures[kind];
+        const label = kind === 'switch' ? 'สวิตช์ · ' + (switchOpen ? 'OFF' : 'ON') : PARTS[kind][0];
+        const face = item('span', '');
+        face.className = 'part-face';
+        const symbolBox = item('span', '');
+        symbolBox.className = 'part-diagram';
+        symbolBox.innerHTML = diagram;
+        face.append(devicePicture(picture), symbolBox);
+        button.classList.add('device-block');
+        button.append(face,item('span',label));
+      }
       button.dataset.kind = kind;
       button.dataset.part = kind;
       button.draggable = false;
@@ -310,14 +332,17 @@ function startGame() {
     get('switch').setAttribute('aria-pressed', String(!switchOpen));
     get('switch').disabled = !board.some(part => part?.kind === 'switch');
   }
+  function devicePicture(picture) {
+    const visual = item('span', '');
+    visual.className = 'match-visual ' + picture;
+    visual.innerHTML = devicePictures[picture];
+    visual.setAttribute('aria-hidden','true');
+    return visual;
+  }
   function renderMatches() {
     get('matches').replaceChildren(...matches.map(([kind, label, picture]) => {
       const card = item('div','');
       card.className = 'match-card';
-      const visual = item('span', '');
-      visual.className = 'match-visual ' + picture;
-      visual.innerHTML = devicePictures[picture];
-      visual.setAttribute('aria-hidden','true');
       const slot = item('button','วางแผ่นตรงนี้');
       slot.className = 'match-slot';
       slot.dataset.match = kind;
@@ -327,7 +352,7 @@ function startGame() {
         slot.disabled = true;
       }
       slot.onclick = () => checkMatch(kind);
-      card.append(visual,item('strong',label),slot);
+      card.append(devicePicture(picture),item('strong',label),slot);
       return card;
     }));
   }
@@ -428,6 +453,7 @@ function startGame() {
     matched = new Set();
     get('matches').hidden = !matching;
     get('palette').classList.toggle('match-palette', matching);
+    get('palette').classList.toggle('circuit-palette', !matching);
     get('board').hidden = matching;
     get('circuit-tools').hidden = matching;
     get('lab-title').textContent = matching ? 'โต๊ะจับคู่สัญลักษณ์' : 'โต๊ะประกอบวงจร';
