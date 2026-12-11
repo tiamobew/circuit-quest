@@ -125,3 +125,17 @@ body{font-family:"Noto Sans Thai",system-ui,"Leelawadee UI",sans-serif}
 #board .cell.short{background:linear-gradient(#f97368,#cb3b40);box-shadow:inset 0 2px #fff6,0 0 8px #f14545}
 .match-slot .part-diagram{width:44px;height:42px;flex:0 0 44px}
 .match-slot .part-diagram .symbol{width:40px;height:40px}
+
+#placement-help{margin:1rem 0 .35rem;padding:.55rem .65rem;background:#eef5ff;border:1px solid #d5e2f4;border-radius:12px}
+.placement-legend{display:flex;flex-wrap:wrap;gap:.4rem;font-size:.88rem;font-weight:750}
+.placement-legend span{padding:.13rem .45rem;border-radius:7px}
+.ready-key{color:#164f3c;background:#c7f5df}
+.turn-key{color:#613412;background:#ffe6ad}
+#placement-status{margin-top:.25rem;color:#34516c;font-size:.86rem}
+#placement-help + #board{margin-top:.4rem}
+#board .cell[data-guide]{color:#fff;outline:2px solid var(--guide-ring);outline-offset:-2px;background:var(--guide-fill);box-shadow:inset 0 -4px var(--guide-edge)}
+#board .cell[data-guide=ready]{--guide-ring:#75ffd2;--guide-fill:#184c42;--guide-edge:#12644e}
+#board .cell[data-guide=rotate]{--guide-ring:#ffc664;--guide-fill:#67411b;--guide-edge:#9a601f}
+.placement-marker{font-size:clamp(.66rem,2.6vw,1rem);font-weight:850;color:var(--guide-ring);line-height:1;pointer-events:none;white-space:nowrap}
+#board .cell[data-guide=ready] .placement-marker{font-size:clamp(1rem,3vw,1.5rem)}
+#board .cell[data-guide].drop-target{outline-color:#fff;outline-width:3px}

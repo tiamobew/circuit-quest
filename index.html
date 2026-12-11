@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=8">
-<script src="game.js?v=8" defer></script>
+<link rel="stylesheet" href="style.css?v=9">
+<script src="game.js?v=9" defer></script>
 </head>
 <body>
 <audio id="narrator" src="voice-welcome.wav?v=8" preload="none" hidden></audio>
@@ -48,6 +48,10 @@
 <div class="lab-heading"><div><h2 id="lab-title">โต๊ะประกอบวงจร</h2><p>ลากบล็อกไปวาง หรือเลือกบล็อกแล้วแตะช่อง</p></div><span id="power">ยังไม่ทดสอบ</span></div>
 <div id="palette" aria-label="แผ่นสัญลักษณ์"></div>
 <div id="matches" hidden aria-label="ภาพอุปกรณ์ไฟฟ้า"></div>
+<div id="placement-help" hidden>
+<p class="placement-legend"><span class="ready-key">✓ วางได้เลย</span> <span class="turn-key">↻ หมุนตามองศาที่บอก</span></p>
+<p id="placement-status" role="status"></p>
+</div>
 <div id="board" aria-label="กระดานวงจร 6 คอลัมน์ 5 แถว"></div>
 <div class="tools" id="circuit-tools">
 <button id="rotate">หมุน 90°</button><button id="erase">ยางลบ</button><button id="switch" class="toggle" aria-pressed="true">ปิดวงจร · ON</button><button id="reset">คืนค่าเริ่มต้น</button>
