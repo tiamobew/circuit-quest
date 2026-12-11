@@ -272,6 +272,8 @@ function startGame() {
   let matched = new Set();
   const progressByName = new Map();
   let current, board, selected, rotation, switchOpen, observations, result;
+  let rotationTarget = null;
+  let placementArmed = false;
   let columns = WIDTH;
   let rows = HEIGHT;
   const currentStage = () => stages[current];
@@ -350,14 +352,25 @@ function startGame() {
     get('assessment-score').textContent = 'ผ่าน ' + assessmentPassed.size + ' / ' + assessments.length + ' ข้อ';
     get('award').hidden = passed < stageCount;
   }
-  function renderBoard(previewKind = selected, previewRotation = rotation) {
+  function renderBoard(previewKind = rotationTarget === null ? selected : null, previewRotation = rotation) {
     const guides = currentStage().goal === 'match' ? [] : placementGuide(board, previewKind, previewRotation, columns);
+    const guideCount = guides.filter(turns => turns !== null).length;
+    let number = 0;
+    const target = board[rotationTarget];
+    const targetTurns = target ? placementGuide(board.map((part, index) => index === rotationTarget ? null : part),
+      target.kind, target.rotation, columns)[rotationTarget] : null;
     const status = get('placement-status');
-    const guidance = !previewKind ? 'เลือกบล็อกเพื่อดูช่องที่ต่อขั้วได้' :
+    const guidance = target ? (targetTurns === null ? 'บล็อกนี้ยังไม่มีขั้วข้างเคียงให้ต่อ' :
+      targetTurns === 0 ? 'ทิศนี้ต่อขั้วกับบล็อกข้างเคียงได้แล้ว' : 'หมุนอีก ' + targetTurns * 90 + '° เพื่อให้ขั้วเข้าที่') :
+      !previewKind ? 'เลือกบล็อกเพื่อดูช่องที่ต่อขั้วได้' :
       !board.some(Boolean) ? 'กระดานยังว่าง วางแผ่นแรกในช่องใดก็ได้' :
-      guides.some(turns => turns !== null) ? 'ไฮไลต์แสดงจุดที่ขั้วต่อกันได้ ลองทดสอบเมื่อประกอบวงจรครบ' :
+      guideCount ? 'แตะช่องที่มีเลขเพื่อวาง หรือแตะบล็อกที่วางแล้วเพื่อเลือกหมุน' :
       'ยังไม่มีช่องว่างที่ต่อขั้วกับบล็อกนี้ได้';
-    if (!get('placement-help').hidden && status.textContent !== guidance) status.textContent = guidance;
+    if (!get('placement-help').hidden) {
+      get('placement-count').textContent = target ? 'เลือกหมุน ' + PARTS[target.kind][0] :
+        'ช่องแนะนำ ' + guideCount + ' จุด';
+      if (status.textContent !== guidance) status.textContent = guidance;
+    }
     get('board').replaceChildren(...board.map((part, i) => {
       const cell = item('button', '');
       cell.className = 'cell' + (part ? ' tile' : '');
@@ -370,17 +383,26 @@ function startGame() {
       cell.classList.toggle('short', Boolean(result?.shorted && result.paths.some(path =>
         path.loads.length === 0 && path.cells.includes(i))));
       cell.dataset.index = i;
+      if (target && i === rotationTarget) {
+        cell.dataset.turnTarget = targetTurns === 0 ? 'ready' : targetTurns ? 'rotate' : 'selected';
+        cell.setAttribute('aria-pressed','true');
+      }
       const turns = guides[i];
-      const placement = turns === 0 ? ' วางได้เลย' : turns ? ' หมุนตามเข็มนาฬิกา ' + 90 * turns + ' องศาก่อนวาง' : '';
+      const point = turns == null ? 0 : ++number;
+      const placement = !point ? '' : ' จุดแนะนำ ' + point + (turns === 0 ?
+        ' วางได้เลย' : ' หมุนตามเข็มนาฬิกา ' + 90 * turns + ' องศาก่อนวาง');
       cell.setAttribute('aria-label', 'แถว ' + (Math.floor(i / columns) + 1) + ' ช่อง ' + (i % columns + 1) +
         (part ? ' ' + PARTS[part.kind][0] + ' มุม ' + part.rotation * 90 + ' องศา' : ' ว่าง') +
         (active ? ' ทำงาน' : '') + placement);
-      if (placement) {
+      if (point) {
         cell.dataset.guide = turns === 0 ? 'ready' : 'rotate';
+        const badge = item('span', String(point));
+        badge.className = 'placement-number';
+        badge.setAttribute('aria-hidden','true');
         const marker = item('span', turns === 0 ? '✓' : '↻ ' + 90 * turns + '°');
         marker.className = 'placement-marker';
         marker.setAttribute('aria-hidden', 'true');
-        cell.append(marker);
+        cell.append(badge,marker);
       }
       if (part) cell.innerHTML = symbol(part.kind, part.rotation, switchOpen);
       if (active) {
@@ -389,7 +411,7 @@ function startGame() {
         effect.setAttribute('aria-hidden', 'true');
         cell.append(effect);
       }
-      cell.onclick = () => place(i);
+      cell.onclick = () => selectCell(i);
       return cell;
     }));
     renderFlow();
@@ -428,10 +450,27 @@ function startGame() {
     }));
   }
   function place(index) {
+    rotationTarget = null;
+    placementArmed = false;
     board[index] = selected ? tile(selected, rotation) : null;
     if (currentStage().goal === 'fan') observations = {};
     invalidate();
     get('board').children[index].focus({preventScroll:true});
+  }
+  function selectCell(index) {
+    const part = board[index];
+    if (part && selected && (!placementArmed || part.kind === selected)) {
+      rotationTarget = index;
+      placementArmed = false;
+      renderTools();
+      renderBoard();
+      get('board').children[index].focus({preventScroll:true});
+    } else if (rotationTarget !== null) {
+      rotationTarget = null;
+      renderTools();
+      renderBoard();
+      get('board').children[index].focus({preventScroll:true});
+    } else place(index);
   }
   function renderTools() {
     const matching = currentStage().goal === 'match';
@@ -460,18 +499,21 @@ function startGame() {
       button.dataset.kind = kind;
       button.dataset.part = kind === 'switch' && switchOpen ? 'open' : kind === 'wireV' ? 'wire' : kind;
       button.draggable = false;
-      button.setAttribute('aria-pressed', String(kind === selected));
+      button.setAttribute('aria-pressed', String(kind === selected && rotationTarget === null));
       button.onclick = () => {
         selected = kind;
         rotation = 0;
+        rotationTarget = null;
+        placementArmed = true;
         renderTools();
         if (!matching) renderBoard();
         get('palette').querySelector('[data-kind="' + kind + '"]').focus();
       };
       return button;
     }));
-    get('rotate').textContent = selected ? 'หมุน 90° · ' + rotation * 90 + '°' : 'หมุน 90°';
-    get('rotate').disabled = !selected;
+    const target = board[rotationTarget];
+    get('rotate').textContent = selected || target ? '↻ หมุน 90° · ' + (target?.rotation ?? rotation) * 90 + '°' : '↻ หมุน 90°';
+    get('rotate').disabled = !selected && !target;
     get('erase').setAttribute('aria-pressed', String(!selected));
     get('switch').textContent = switchOpen ? 'วงจรเปิด · OFF' : 'วงจรปิด · ON';
     get('switch').setAttribute('aria-pressed', String(!switchOpen));
@@ -491,7 +533,11 @@ function startGame() {
       const slot = item('button','วางแผ่นตรงนี้');
       slot.className = 'match-slot';
       slot.dataset.match = kind;
-      slot.setAttribute('aria-label', 'วางสัญลักษณ์ใต้ภาพ ' + label);
+      const point = matches.findIndex(match => match[0] === kind) + 1;
+      const badge = item('span', String(point));
+      badge.className = 'match-number';
+      badge.setAttribute('aria-hidden','true');
+      slot.setAttribute('aria-label', 'จุด ' + point + ' วางสัญลักษณ์ใต้ภาพ ' + label);
       if (matched.has(kind)) {
         const face = item('span','');
         face.className = 'part-diagram';
@@ -501,7 +547,7 @@ function startGame() {
         slot.disabled = true;
       }
       slot.onclick = () => checkMatch(kind);
-      card.append(devicePicture(picture),item('strong',label),slot);
+      card.append(badge,devicePicture(picture),item('strong',label),slot);
       return card;
     }));
   }
@@ -630,6 +676,8 @@ function startGame() {
     updateBoardSize();
     selected = stage.tools[0];
     rotation = 0;
+    rotationTarget = null;
+    placementArmed = false;
     switchOpen = false;
     observations = {};
     get('difficulty').textContent = assessment ? 'แบบทดสอบภาคปฏิบัติ · ข้อ ' + (stage.index + 1) :
@@ -663,6 +711,9 @@ function startGame() {
     board.forEach((part, index) => {
       if (part) next[Math.floor(index / columns) * nextColumns + index % columns] = part;
     });
+    if (rotationTarget !== null) {
+      rotationTarget = Math.floor(rotationTarget / columns) * nextColumns + rotationTarget % columns;
+    }
     columns = nextColumns;
     rows = nextRows;
     board = next;
@@ -682,8 +733,25 @@ function startGame() {
     get('feedback').textContent = '';
     get('feedback').removeAttribute('data-tone');
   }
-  get('rotate').onclick = () => { rotation = (rotation + 1) % 4; renderTools(); renderBoard(); };
-  get('erase').onclick = () => { selected = null; renderTools(); renderBoard(); };
+  get('rotate').onclick = () => {
+    if (rotationTarget !== null) {
+      const part = board[rotationTarget];
+      board[rotationTarget] = tile(part.kind,(part.rotation + 1) % 4);
+      if (currentStage().goal === 'fan') observations = {};
+      invalidate();
+    } else {
+      rotation = (rotation + 1) % 4;
+      renderTools();
+      renderBoard();
+    }
+  };
+  get('erase').onclick = () => {
+    selected = null;
+    rotationTarget = null;
+    placementArmed = false;
+    renderTools();
+    renderBoard();
+  };
   get('switch').onclick = () => {
     switchOpen = !switchOpen;
     if (currentStage().goal === 'assessment') {
