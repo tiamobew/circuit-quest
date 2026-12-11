@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=16">
-<script src="game.js?v=16" defer></script>
+<link rel="stylesheet" href="style.css?v=17">
+<script src="game.js?v=17" defer></script>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ</div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><span id="progress">ผ่าน 0 / 9 ด่าน</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
@@ -23,6 +23,12 @@
 <form id="start-form"><label for="player-name">ชื่อ–นามสกุล</label> <input id="player-name" required maxlength="90" autocomplete="off"> <button class="primary">เริ่มกิจกรรม</button></form>
 <p>นาฬิกาเริ่มนับเมื่อกดเริ่มกิจกรรม เล่นได้ตามจังหวะของตัวเอง</p>
 </section>
+<div class="stage-bar">
+<div id="stage-picker" hidden>
+<label for="stage-select">เลือกด่าน</label>
+<select id="stage-select"></select>
+<span id="assessment-score">ปฏิบัติ 0 / 3 ข้อ</span>
+</div>
 <div class="buddy" id="buddy" data-mood="ready">
 <div class="mascot" aria-hidden="true">
 <div class="mascot-portrait">
@@ -32,27 +38,27 @@
 </div>
 <div><strong>น้องวงจร</strong><p id="buddy-message" role="status">สวัสดี! ลงชื่อแล้วมาประกอบวงจรด้วยกันนะ</p></div>
 </div>
+</div>
 <div id="activity" hidden>
-<nav id="levels" aria-label="เลือกด่าน"></nav>
-<section id="assessment-nav" class="panel" aria-labelledby="assessment-heading">
-<div class="lab-heading"><h2 id="assessment-heading">แบบทดสอบภาคปฏิบัติ · แนว O-NET ป.6</h2><strong id="assessment-score">ผ่าน 0 / 3 ข้อ</strong></div>
-<div id="assessment-buttons" aria-label="เลือกข้อทดสอบ"></div>
-</section>
 <div class="layout">
 <section class="panel mission">
 <p id="difficulty" class="eyebrow"></p><h2 id="title"></h2><p id="task"></p>
 <figure id="reference" hidden><figcaption id="reference-title">ภาพวงจรโจทย์</figcaption><div id="reference-diagram" role="img"></div></figure>
-<details id="lesson-panel"><summary>ความรู้ก่อนทดลอง</summary><p id="lesson"></p></details>
-<details id="hint-panel"><summary>ขอคำใบ้</summary><p id="hint"></p></details>
+<div class="mission-details"><details id="lesson-panel"><summary>ความรู้ก่อนทดลอง</summary><p id="lesson"></p></details>
+<details id="hint-panel"><summary>ขอคำใบ้</summary><p id="hint"></p></details></div>
+<div id="answer-panel">
+<button id="close-question" type="button" hidden>ดูกระดาน</button>
 <section id="quiz" aria-labelledby="question" hidden><h3 id="question"></h3><div id="options"></div></section>
 <p id="feedback" role="status"></p>
 <button id="next" class="primary" hidden>ไปด่านถัดไป</button>
+</div>
 </section>
 <section class="panel lab">
 <div class="lab-heading"><div><h2 id="lab-title">โต๊ะประกอบวงจร</h2><p>ลากบล็อกไปวาง หรือเลือกบล็อกแล้วแตะช่อง</p></div><span id="power">ยังไม่ทดสอบ</span></div>
 <div class="tools" id="circuit-tools">
 <button id="run" class="primary"><span class="test-bolt" aria-hidden="true">⚡</span> ทดสอบวงจร</button>
 <button id="erase">ยางลบ</button><button id="switch" class="toggle" aria-pressed="true">ปิดวงจร · ON</button><button id="reset">คืนค่าเริ่มต้น</button>
+<button id="show-question" type="button" hidden>คำถามของด่าน</button>
 </div>
 <div id="palette" aria-label="แผ่นสัญลักษณ์"></div>
 <div id="matches" hidden aria-label="ภาพอุปกรณ์ไฟฟ้า"></div>
@@ -80,7 +86,6 @@
 </div>
 <section id="award" class="panel" hidden><h2>ใบประกาศนักต่อวงจร</h2><button id="make-award" class="primary">สร้างใบประกาศ</button></section>
 </div>
-<section class="panel worksheet" id="worksheet"><div class="lab-heading"><div><h2>ใบงานนักทดลอง</h2><p>ชื่อ __________________ ชั้น ______ เลขที่ ______</p></div><button data-print="worksheet">พิมพ์ใบงาน</button></div><p>วาดวงจรหรือเขียนคำทำนายก่อนทดสอบ แล้วบันทึกสิ่งที่สังเกตพร้อมอธิบายเหตุผล</p><ol id="papers"></ol></section>
 <section class="panel certificate" id="certificate" hidden><div aria-hidden="true">⚡</div><h2>ใบประกาศนักต่อวงจร</h2><p>มอบให้</p><p id="recipient"></p><p>ผ่านภารกิจเมืองจิ๋ว พลังไฟ ครบทั้ง 9 ด่าน</p><p id="awarded-time"></p><p id="awarded-date"></p><button data-print="certificate">พิมพ์หรือบันทึกเป็น PDF</button></section>
 <footer><p class="design-credit">ผู้ออกแบบระบบ ครูโสภิตรา จิตชู (<a href="mailto:Tiamobew@gmail.com">Tiamobew@gmail.com</a>)</p><p>วงจรในเกมเป็นการจำลองเพื่อการเรียนรู้ · <a href="https://www.niets.or.th/th/catalog/view/630">คลังข้อสอบ O-NET ของ สทศ.</a></p></footer>
 </main>

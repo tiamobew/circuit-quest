@@ -368,26 +368,48 @@ function startGame() {
   }
   function renderNav() {
     get('progress').textContent = 'ผ่าน ' + passed + ' / ' + stageCount + ' ด่าน';
-    get('levels').replaceChildren(...stages.slice(0, stageCount + 1).map((stage, i) => {
-      const button = item('button', (i < passed && i < stageCount ? '✓ ' : '') +
-        (i === stageCount ? stage.title : (i + 1) + ' · ' + stage.title));
-      button.disabled = i > passed && i !== stageCount;
-      button.setAttribute('aria-current', String(i === current));
-      button.onclick = () => load(i);
-      return button;
-    }));
-    get('assessment-buttons').replaceChildren(...assessments.map((question, index) => {
-      const button = item('button', (assessmentPassed.has(index) ? '✓ ' : '') + 'ข้อ ' + (index + 1) + ' · ' + question.title);
-      button.setAttribute('aria-current', String(current === stageCount + index + 1));
-      button.onclick = () => {
-        load(stageCount + index + 1);
-        get('title').scrollIntoView({block:'nearest'});
-      };
-      return button;
-    }));
-    get('assessment-score').textContent = 'ผ่าน ' + assessmentPassed.size + ' / ' + assessments.length + ' ข้อ';
+    const practice = document.createElement('optgroup');
+    practice.label = 'ด่านฝึกและทดลองอิสระ';
+    const practical = document.createElement('optgroup');
+    practical.label = 'แบบทดสอบภาคปฏิบัติ · แนว O-NET ป.6';
+    stages.forEach((stage, index) => {
+      const exam = index > stageCount;
+      const completed = exam ? assessmentPassed.has(stage.index) : index < passed;
+      const prefix = exam ? 'ข้อ ' + (stage.index + 1) : index < stageCount ? 'ด่าน ' + (index + 1) : '';
+      const option = item('option',(completed ? '✓ ' : '') + (prefix ? prefix + ' · ' : '') + stage.title);
+      option.value = index;
+      option.disabled = index < stageCount && index > passed;
+      (exam ? practical : practice).append(option);
+    });
+    get('stage-select').replaceChildren(practice,practical);
+    get('stage-select').value = current;
+    get('assessment-score').textContent = 'ปฏิบัติ ' + assessmentPassed.size + ' / ' + assessments.length + ' ข้อ';
     get('award').hidden = passed < stageCount;
   }
+  get('stage-select').onchange = event => {
+    load(Number(event.target.value));
+    window.scrollTo(0,0);
+  };
+  function hideQuestion() {
+    get('quiz').hidden = true;
+    get('show-question').hidden = true;
+    get('close-question').hidden = true;
+    get('answer-panel').removeAttribute('data-question');
+  }
+  function presentQuestion(open) {
+    get('answer-panel').dataset.question = open ? 'open' : 'closed';
+    get('close-question').hidden = !open;
+    if (matchMedia('(max-width: 760px)').matches) {
+      (open ? get('close-question') : get('show-question')).focus({preventScroll:true});
+    }
+  }
+  get('show-question').onclick = () => presentQuestion(true);
+  get('close-question').onclick = () => presentQuestion(false);
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !get('close-question').hidden && matchMedia('(max-width: 760px)').matches) {
+      presentQuestion(false);
+    }
+  });
   function renderBoard(previewKind = rotationTarget === null ? selected : null, previewRotation = rotation) {
     const fixed = targets.size > 0;
     const guides = fixed || currentStage().goal === 'match' ? [] : placementGuide(board, previewKind, previewRotation, columns);
@@ -565,10 +587,12 @@ function startGame() {
   }
   function renderTools() {
     const matching = currentStage().goal === 'match';
+    const palette = get('palette');
+    const scrollPosition = palette.scrollLeft;
     const parts = currentStage().tools;
     const tools = !matching && parts.includes('wire') && !parts.includes('wireV') ?
       parts.flatMap(kind => kind === 'wire' ? ['wire','wireV'] : [kind]) : parts;
-    get('palette').replaceChildren(...tools.map(kind => {
+    palette.replaceChildren(...tools.map(kind => {
       const button = item('button', '');
       const diagram = symbol(kind, selected === kind ? rotation : 0, switchOpen);
       if (matching) {
@@ -598,10 +622,11 @@ function startGame() {
         placementArmed = true;
         renderTools();
         if (!matching) renderBoard();
-        get('palette').querySelector('[data-kind="' + kind + '"]').focus();
+        palette.querySelector('[data-kind="' + kind + '"]').focus();
       };
       return button;
     }));
+    palette.scrollLeft = scrollPosition;
     const target = board[rotationTarget];
     get('rotate').textContent = selected || target ? '↻ หมุน 90° · ' + (target?.rotation ?? rotation) * 90 + '°' : '↻ หมุน 90°';
     get('rotate').disabled = !selected && !target;
@@ -728,7 +753,7 @@ function startGame() {
     get('power').textContent = 'ยังไม่ทดสอบ';
     get('result').textContent = '';
     if (current >= passed) {
-      get('quiz').hidden = true;
+      hideQuestion();
       get('feedback').textContent = '';
       get('feedback').removeAttribute('data-tone');
     }
@@ -737,6 +762,7 @@ function startGame() {
   }
   function load(index) {
     get('hint-panel').open = false;
+    get('lesson-panel').open = false;
     current = index;
     const stage = currentStage();
     const matching = stage.goal === 'match';
@@ -784,7 +810,7 @@ function startGame() {
       index < stageCount ? 'ด่าน ' + (index + 1) + ' · ' + stage.level : stage.level;
     get('title').textContent = stage.title;
     for (const key of ['task','lesson','hint']) get(key).textContent = stage[key] || '';
-    get('quiz').hidden = true;
+    hideQuestion();
     get('feedback').textContent = index < passed ? 'ผ่านด่านนี้แล้ว เล่นซ้ำได้' : '';
     get('feedback').removeAttribute('data-tone');
     get('next').hidden = index >= passed;
@@ -795,6 +821,7 @@ function startGame() {
       get('power').textContent = 'เติมแล้ว 0/' + matches.length + ' จุด';
     }
     renderTools();
+    get('palette').scrollLeft = 0;
     renderNav();
     buddy('ready', 'มาลองภารกิจ ' + stage.title + ' กัน! แตะ «ขอคำใบ้» ได้ทุกเมื่อ');
   }
@@ -831,8 +858,10 @@ function startGame() {
       return button;
     }));
     get('quiz').hidden = false;
+    get('show-question').hidden = false;
     get('feedback').textContent = '';
     get('feedback').removeAttribute('data-tone');
+    presentQuestion(true);
   }
   get('rotate').onclick = () => {
     if (rotationTarget !== null) {
@@ -903,12 +932,12 @@ function startGame() {
         renderNav();
       }
     } else if (current < stageCount && finished && meetsGoal(stage.goal, board, result, switchOpen, observations)) {
-      message += ' ภารกิจสำเร็จ ทำคำถามใบงานเพื่อผ่านด่าน';
-      if (stage.goal === 'fan' && switchOpen) message = 'พัดลมหยุดเมื่อเปิดสวิตช์ ทดสอบครบทั้งสองสถานะแล้ว ทำคำถามใบงานเพื่อผ่านด่าน';
+      message += ' ภารกิจสำเร็จ ตอบคำถามเพื่อผ่านด่าน';
+      if (stage.goal === 'fan' && switchOpen) message = 'พัดลมหยุดเมื่อเปิดสวิตช์ ทดสอบครบทั้งสองสถานะแล้ว ตอบคำถามเพื่อผ่านด่าน';
       showQuiz(stage);
-      buddy('happy', 'ทำวงจรสำเร็จแล้ว! เลือกคำตอบที่ไฮไลต์ในใบงานได้เลย');
+      buddy('happy', 'ทำวงจรสำเร็จแล้ว! เลือกคำตอบของด่านได้เลย');
     } else if (current < stageCount) {
-      get('quiz').hidden = true;
+      hideQuestion();
       message += ' ลองตรวจเป้าหมายของด่านอีกครั้ง';
       buddy(shorted ? 'think' : 'ready', shorted ? 'เจอทางลัดแล้ว! มองหาสายที่ข้ามอุปกรณ์นะ' : 'สังเกตบล็อกและขั้วที่หันเข้าหากัน แล้วลองอีกครั้ง');
     }
@@ -942,9 +971,11 @@ function startGame() {
     renderNav();
   }
   get('next').onclick = () => {
-    if (current === stageCount - 1) get('make-award').focus();
-    else if (current === 0 && passed === stageCount) get('make-award').focus();
-    else { load(current === 0 ? Math.max(1, passed) : current + 1); get('title').scrollIntoView({block:'nearest'}); }
+    if (current === stageCount - 1 || (current === 0 && passed === stageCount)) {
+      hideQuestion();
+      get('make-award').focus();
+    }
+    else { load(current === 0 ? Math.max(1, passed) : current + 1); window.scrollTo(0,0); }
   };
   get('make-award').onclick = () => {
     if (!player || passed !== stageCount) return;
@@ -1002,9 +1033,12 @@ function startGame() {
     get('timer').hidden = false;
     get('change-player').hidden = false;
     get('enrollment').hidden = true;
+    get('stage-picker').hidden = false;
     get('activity').hidden = false;
+    document.body.classList.add('playing');
     load(Math.min(passed, stageCount - 1));
-    get('levels').querySelector('[aria-current="true"]').focus();
+    window.scrollTo(0,0);
+    get('stage-select').focus({preventScroll:true});
   };
   get('change-player').onclick = () => {
     player = '';
@@ -1012,6 +1046,8 @@ function startGame() {
     get('progress').textContent = 'ผ่าน 0 / ' + stageCount + ' ด่าน';
     get('timer').hidden = true;
     get('activity').hidden = true;
+    get('stage-picker').hidden = true;
+    document.body.classList.remove('playing');
     get('certificate').hidden = true;
     get('change-player').hidden = true;
     get('enrollment').hidden = false;
@@ -1026,12 +1062,31 @@ function startGame() {
       delete document.body.dataset.print;
     };
   });
-  get('papers').replaceChildren(...stages.slice(0, stageCount).map(stage =>
-    item('li', stage.title + ' · ' + stage.q)));
   setInterval(updateTimer, 250);
   const header = document.querySelector('.top');
   const positionStickyPalette = () => document.documentElement.style.setProperty('--game-header', header.offsetHeight + 'px');
   positionStickyPalette();
   new ResizeObserver(positionStickyPalette).observe(header);
   new ResizeObserver(renderFlow).observe(get('board'));
+  function fitBoardToWorkspace() {
+    const element = get('board');
+    if (get('activity').hidden || element.hidden) return;
+    const style = getComputedStyle(element);
+    const gap = parseFloat(style.rowGap) || 0;
+    const edges = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    const top = element.getBoundingClientRect().top + window.scrollY;
+    const height = window.innerHeight - top - 24;
+    const next = Math.min(64, Math.max(21, Math.floor((height - edges - (rows - 1) * gap) / rows))) + 'px';
+    if (element.style.getPropertyValue('--workspace-cell') !== next) {
+      element.style.setProperty('--workspace-cell', next);
+    }
+  }
+  let fitFrame = 0;
+  function scheduleBoardFit() {
+    cancelAnimationFrame(fitFrame);
+    fitFrame = requestAnimationFrame(fitBoardToWorkspace);
+  }
+  const fitObserver = new ResizeObserver(scheduleBoardFit);
+  for (const id of ['activity','placement-help','stage-picker']) fitObserver.observe(get(id));
+  window.addEventListener('resize',scheduleBoardFit);
 }
