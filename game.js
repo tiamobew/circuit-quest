@@ -194,7 +194,6 @@ function startGame() {
   let passed = 0;
   let player = '', startedAt = 0, completedAt = 0, legacyPassed = 0, muted = false, audio;
   const narrator = get('narrator');
-  let voiceRequest = 0;
   let matched = new Set();
   const progressByName = new Map();
   let current, board, selected, rotation, switchOpen, observations, result;
@@ -224,18 +223,12 @@ function startGame() {
     get('buddy-message').textContent = message;
   }
   function stopVoice() {
-    voiceRequest++;
     narrator.pause();
-    get('voice-status').textContent = '';
   }
-  function playVoice(clip) {
-    stopVoice();
+  function playWelcome() {
     if (muted) return;
-    const request = voiceRequest;
-    narrator.src = 'voice-' + clip + '.wav';
-    narrator.play().catch(() => {
-      if (request === voiceRequest) get('voice-status').textContent = 'เปิดเสียงไม่ได้ในขณะนี้ อ่านคำใบ้ด้านบนได้เลย';
-    });
+    narrator.currentTime = 0;
+    narrator.play().catch(() => {});
   }
   function answerSound(correct) {
     if (muted || !window.AudioContext) return;
@@ -282,7 +275,7 @@ function startGame() {
     get('board').replaceChildren(...board.map((part, i) => {
       const cell = item('button', '');
       cell.className = 'cell' + (part ? ' tile' : '');
-      if (part) cell.dataset.part = part.kind;
+      if (part) cell.dataset.part = part.kind === 'switch' && switchOpen ? 'open' : part.kind;
       const active = result?.powered.has(i);
       cell.classList.toggle('active', Boolean(active));
       cell.classList.toggle('live-wire', Boolean(result?.powered.size && result.paths.some(path => path.cells.includes(i))));
@@ -332,7 +325,7 @@ function startGame() {
         button.append(face,item('span',label));
       }
       button.dataset.kind = kind;
-      button.dataset.part = kind;
+      button.dataset.part = kind === 'switch' && switchOpen ? 'open' : kind;
       button.draggable = false;
       button.setAttribute('aria-pressed', String(kind === selected));
       button.onclick = () => {
@@ -366,7 +359,11 @@ function startGame() {
       slot.dataset.match = kind;
       slot.setAttribute('aria-label', 'วางสัญลักษณ์ใต้ภาพ ' + label);
       if (matched.has(kind)) {
-        slot.innerHTML = symbol(kind) + '✓';
+        const face = item('span','');
+        face.className = 'part-diagram';
+        face.dataset.part = kind;
+        face.innerHTML = symbol(kind);
+        slot.replaceChildren(face, item('span','✓'));
         slot.disabled = true;
       }
       slot.onclick = () => checkMatch(kind);
@@ -599,7 +596,6 @@ function startGame() {
   function renderSound() {
     get('sound').textContent = muted ? '🔇 เปิดเสียง' : '🔊 ปิดเสียง';
     get('sound').setAttribute('aria-pressed', String(!muted));
-    get('read-hint').disabled = muted;
   }
   try { muted = localStorage.getItem('circuit-quest-muted') === 'true'; }
   catch { /* Default to sound enabled. */ }
@@ -611,11 +607,6 @@ function startGame() {
     try { localStorage.setItem('circuit-quest-muted', String(muted)); }
     catch { /* The setting still applies to the current page. */ }
   };
-  get('hint-panel').querySelector('summary').onclick = () => {
-    if (get('hint-panel').open) stopVoice();
-    else playVoice('stage-' + (current + 1));
-  };
-  get('read-hint').onclick = () => playVoice('stage-' + (current + 1));
   const nameInput = get('player-name');
   nameInput.oninput = () => nameInput.setCustomValidity('');
   get('start-form').onsubmit = event => {
@@ -649,7 +640,7 @@ function startGame() {
     get('enrollment').hidden = true;
     get('activity').hidden = false;
     load(Math.min(passed, stageCount - 1));
-    playVoice('welcome');
+    playWelcome();
     get('levels').querySelector('[aria-current="true"]').focus();
   };
   get('change-player').onclick = () => {

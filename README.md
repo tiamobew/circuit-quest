@@ -28,6 +28,8 @@
 
 แบบจำลองตรวจการเชื่อมต่อและแสดงสถานะการทำงานของอุปกรณ์ โดยไม่คำนวณความสว่าง แรงดัน หรือปริมาณกระแส
 
+เสียงต้อนรับของน้องวงจรสร้างด้วย Piper รุ่นเสียงภาษาไทย TSync2 สำหรับกิจกรรมการศึกษา [ข้อมูลโมเดลและเครดิตชุดข้อมูล](https://huggingface.co/rhasspy/piper-voices/blob/main/th/th_TH/tsync2/medium/MODEL_CARD)
+
 ## เผยแพร่ด้วย GitHub Pages
 
 1. สร้าง repository สำหรับเกมโดยเฉพาะ แล้วอัปโหลด `index.html`, `style.css`, `game.js` และ `README.md` ไว้ที่รากของ branch `main`

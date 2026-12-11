@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=7">
-<script src="game.js?v=7" defer></script>
+<link rel="stylesheet" href="style.css?v=8">
+<script src="game.js?v=8" defer></script>
 </head>
 <body>
-<audio id="narrator" preload="none" hidden></audio>
+<audio id="narrator" src="voice-welcome.wav?v=8" preload="none" hidden></audio>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ</div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><span id="progress">ผ่าน 0 / 9 ด่าน</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
 <main>
 <section class="hero">
@@ -39,7 +39,7 @@
 <section class="panel mission">
 <p id="difficulty" class="eyebrow"></p><h2 id="title"></h2><p id="task"></p>
 <details><summary>ความรู้ก่อนทดลอง</summary><p id="lesson"></p></details>
-<details id="hint-panel"><summary>ขอคำใบ้</summary><p id="hint"></p><button id="read-hint" type="button">▶ ฟังคำใบ้</button><p id="voice-status" role="status"></p></details>
+<details id="hint-panel"><summary>ขอคำใบ้</summary><p id="hint"></p></details>
 <section id="quiz" aria-labelledby="question" hidden><h3 id="question"></h3><div id="options"></div></section>
 <p id="feedback" role="status"></p>
 <button id="next" class="primary" hidden>ไปด่านถัดไป</button>
