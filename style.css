@@ -218,3 +218,24 @@ nav button{font-size:.9rem;padding:.38rem .6rem}
   #assessment-buttons button{font-size:.85rem}
 }
 @media(prefers-reduced-motion:reduce){.flow-overlay polyline{animation:none}}
+
+.buddy{max-width:min(100%,385px);width:fit-content;margin-left:auto;flex-direction:row-reverse;gap:.5rem;padding:.3rem .55rem}
+.buddy .mascot{flex-basis:clamp(50px,4.5vw,65px)}
+.buddy strong,.buddy p{font-size:.84rem}
+.design-credit{color:var(--ink);font-weight:700;overflow-wrap:anywhere}
+footer p + p{margin-top:.2rem}
+#board{grid-template-columns:repeat(var(--board-columns,6),minmax(0,1fr))}
+#board-area{min-width:0}
+#board-area #board{margin:.35rem auto;scroll-margin:0}
+#board-size{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .5rem;margin-bottom:.4rem}
+#board-size strong{color:#294d71;font-size:.88rem}
+#board-size button{font-size:.85rem;padding:.35rem .55rem}
+#board-size p{flex-basis:100%;font-size:.82rem;color:var(--muted)}
+.expandable-board{overflow-x:auto;overscroll-behavior-x:contain;border-radius:12px}
+.expandable-board #board{min-width:calc(var(--board-columns,8) * 44px + 15px)}
+@media(min-width:1100px){
+  .lab:has(.circuit-palette) > #board-area{grid-area:board}
+  .free-activity .layout{grid-template-columns:minmax(0,1fr)}
+  .free-activity .mission{padding-block:.65rem}
+  .free-activity .mission #task{margin-bottom:.4rem}
+}
