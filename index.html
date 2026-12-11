@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=13">
-<script src="game.js?v=13" defer></script>
+<link rel="stylesheet" href="style.css?v=14">
+<script src="game.js?v=14" defer></script>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ</div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><span id="progress">ผ่าน 0 / 9 ด่าน</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
@@ -54,7 +54,7 @@
 <div id="matches" hidden aria-label="ภาพอุปกรณ์ไฟฟ้า"></div>
 <div id="placement-help" hidden>
 <div class="placement-heading"><strong id="placement-count"></strong><button id="rotate" type="button">↻ หมุน 90°</button></div>
-<p class="placement-legend"><span class="ready-key">✓ วางได้เลย</span> <span class="turn-key">↻ หมุนตามองศาที่บอก</span></p>
+<p class="placement-legend"><span class="ready-key" id="ready-key">✓ เติมถูกแล้ว</span> <span class="turn-key">↻ หมุนตามองศาที่บอก</span></p>
 <p id="placement-status" role="status"></p>
 </div>
 <div id="board-area">

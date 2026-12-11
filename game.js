@@ -53,6 +53,16 @@ const tile = (kind, rotation = 0) => ({kind, rotation});
 const loop = {0:tile('bend',1), 1:tile('battery'), 2:tile('wire'), 3:tile('bend',2),
   6:tile('wire',1), 9:tile('wire',1), 12:tile('bend'), 13:tile('wire'), 14:tile('wire'), 15:tile('bend',3)};
 const branch = {...loop, 6:tile('tee',1), 7:tile('wire'), 8:tile('wire'), 9:tile('tee',3)};
+const stageSolutions = {
+  bulb:{...loop,13:tile('bulb')},
+  material:{...loop,13:tile('bulb'),14:tile('metal')},
+  fan:{...loop,13:tile('fan'),14:tile('switch')},
+  series:{...loop,13:tile('bulb'),14:tile('bulb')},
+  parallel:{...branch,7:tile('bulb'),13:tile('bulb')},
+  motors:{...branch,7:tile('turbine'),13:tile('pump')},
+  repair:{...branch,7:null,13:tile('bulb')},
+  final:{...branch,7:tile('bulb'),13:tile('bulb'),14:tile('fan')}
+};
 const assessments = [
   {title:'หลอดไฟกับสวิตช์', type:'switch', pattern:{...loop,13:tile('bulb'),14:tile('switch')},
    task:'สร้างวงจรตามภาพให้หลอดไฟ 1 ดวงติดเมื่อสวิตช์อยู่ที่ ON',
@@ -94,7 +104,7 @@ const stages = [
   {title:'ไฟสองดวงแบบอนุกรม', level:'ปานกลาง', setup:{0:loop[0],1:loop[1],3:loop[3],12:loop[12],15:loop[15]}, tools:['bulb','wire','bend'],
    task:'ต่อหลอดไฟสองดวงเรียงอยู่ในเส้นทางเดียว เติมสายให้วงจรปิด',
    lesson:'วงจรอนุกรมมีทางเดินเดียว หากถอดหลอดดวงหนึ่งออก วงจรเปิดและอีกดวงดับ',
-   hint:'สร้างวงสี่เหลี่ยมให้เชื่อมครบทั้งสี่มุม วางหลอดสองดวงในแนวนอนหรือหมุนให้ตรงกับขอบแนวตั้ง',
+   hint:'เติมสายที่ขาดให้เชื่อมครบทั้งสี่มุม แล้ววางหลอดสองดวงเรียงกันในแถวล่าง',
    q:'หากถอดหลอดหนึ่งดวงออกจากวงจรอนุกรม อีกดวงจะเป็นอย่างไร',
    answers:['ติดเหมือนเดิม','สว่างขึ้น','ดับ เพราะเส้นทางเดียวขาด'], key:2, explain:'หลอดทั้งสองอยู่ในทางเดียวกัน เมื่อทางขาด กระแสผ่านอีกดวงไม่ได้', goal:'series'},
   {title:'ไฟถนนแบบขนาน', level:'ปานกลาง', setup:{...branch,6:null,7:null,9:null,13:null}, tools:['tee','bulb','wire','bend'],
@@ -112,11 +122,11 @@ const stages = [
   {title:'แก้ไฟฟ้าลัดวงจร', level:'ยาก', setup:{...branch,13:tile('bulb')}, tools:['wire','bend','bulb','plastic','switch','tee'],
    task:'ทดสอบหาทางลัดที่ข้ามหลอดไฟ แล้วตัดทางลัดเพื่อให้หลอดติดอย่างปลอดภัยในเกม',
    lesson:'วงจรลัดเกิดเมื่อขั้วแหล่งจ่ายเชื่อมผ่านทางที่มีความต้านทานต่ำมาก กระแสอาจมากและทำให้ร้อน เกมจะตัดการจ่ายไฟเมื่อพบทางลัด',
-   hint:'ทดสอบผังเดิม จากนั้นใช้ยางลบลบสายตรงระหว่างทางแยกในแถว 2 แล้วทดสอบใหม่',
+   hint:'ทดสอบผังเดิม จากนั้นใช้ยางลบลบสายตรงที่จุด 1 ในแถว 2 แล้วทดสอบใหม่',
    q:'อะไรทำให้เกิดลัดวงจรในผังเดิม',
    answers:['หลอดไฟอยู่แถวล่าง','วงจรมีจุดแยกมากกว่าหนึ่งจุด','มีแขนงสายไฟล้วนเชื่อมขั้วแบตเตอรี่ทั้งสองขั้ว'], key:2, explain:'แขนงสายไฟล้วนเป็นเส้นทางความต้านทานต่ำที่เลี่ยงหลอดไฟ', goal:'repair'},
   {title:'ออกแบบสวนพลังไฟ', level:'ท้าทาย', setup:{}, tools:circuitParts,
-   task:'เริ่มจากกระดานเปล่า ออกแบบวงจรขนานให้หลอดไฟอย่างน้อยสองดวงอยู่คนละแขนง และมีพัดลมทำงานร่วมด้วย',
+   task:'เริ่มจากกระดานเปล่า เติมบล็อกตามภาพให้หลอดไฟสองดวงอยู่คนละแขนง และมีพัดลมทำงานร่วมด้วย',
    lesson:'เริ่มจากวาดผัง กำหนดตำแหน่งแหล่งจ่ายและจุดแยก แล้วไล่เส้นทางจากขั้วหนึ่งผ่านโหลดกลับสู่อีกขั้ว',
    hint:'ใช้ผังไฟถนนแล้วแทนสายตรงในแขนงใดแขนงหนึ่งด้วยพัดลม ให้หลอดสองดวงอยู่คนละแขนงเหมือนเดิม',
    q:'เมื่อถอดหลอดที่ต่ออนุกรมกับพัดลมในแขนงเดียวกัน พัดลมจะเป็นอย่างไร',
@@ -164,6 +174,26 @@ function placementGuide(board, kind, angle, width = WIDTH) {
     }
     return bestTurns;
   });
+}
+
+function turnsToTarget(part, expected) {
+  if (!part || !expected) return !part && !expected ? 0 : null;
+  const isWire = kind => kind === 'wire' || kind === 'wireV';
+  if (part.kind !== expected.kind && !(isWire(part.kind) && isWire(expected.kind))) return null;
+  if (expected.kind === 'battery') return (expected.rotation - part.rotation + 4) % 4;
+  const ports = (kind, angle) => PARTS[kind][1].reduce((mask, port) => mask | (1 << ((port + angle) % 4)), 0);
+  const wanted = ports(expected.kind, expected.rotation);
+  for (let turns = 0; turns < 4; turns++) {
+    if (ports(part.kind, part.rotation + turns) === wanted) return turns;
+  }
+  return null;
+}
+
+function stageTargets(stage) {
+  const solution = stage.pattern || stageSolutions[stage.goal];
+  if (!solution) return [];
+  return Object.entries(solution).filter(([index, expected]) => turnsToTarget(stage.setup[index], expected) !== 0)
+    .map(([index, expected], number) => ({index:Number(index), number:number + 1, expected}));
 }
 
 function analyze(board, switchOpen, width = WIDTH) {
@@ -259,7 +289,7 @@ function matchesAssessment(type, board, result) {
     paths[0].loads[0] !== paths[1].loads[0];
 }
 
-if (typeof module !== 'undefined') module.exports = {PARTS, stages, tile, analyze, meetsGoal, placementGuide, matchesAssessment};
+if (typeof module !== 'undefined') module.exports = {PARTS, stages, tile, analyze, meetsGoal, placementGuide, matchesAssessment, stageTargets, turnsToTarget};
 
 if (typeof document !== 'undefined') startGame();
 
@@ -274,6 +304,7 @@ function startGame() {
   let current, board, selected, rotation, switchOpen, observations, result;
   let rotationTarget = null;
   let placementArmed = false;
+  let targets = new Map();
   let columns = WIDTH;
   let rows = HEIGHT;
   const currentStage = () => stages[current];
@@ -353,21 +384,27 @@ function startGame() {
     get('award').hidden = passed < stageCount;
   }
   function renderBoard(previewKind = rotationTarget === null ? selected : null, previewRotation = rotation) {
-    const guides = currentStage().goal === 'match' ? [] : placementGuide(board, previewKind, previewRotation, columns);
+    const fixed = targets.size > 0;
+    const guides = fixed || currentStage().goal === 'match' ? [] : placementGuide(board, previewKind, previewRotation, columns);
     const guideCount = guides.filter(turns => turns !== null).length;
     let number = 0;
     const target = board[rotationTarget];
-    const targetTurns = target ? placementGuide(board.map((part, index) => index === rotationTarget ? null : part),
-      target.kind, target.rotation, columns)[rotationTarget] : null;
+    const desired = targets.get(rotationTarget);
+    const targetTurns = !target ? null : desired ? turnsToTarget(target, desired.expected) :
+      placementGuide(board.map((part, index) => index === rotationTarget ? null : part),
+        target.kind, target.rotation, columns)[rotationTarget];
     const status = get('placement-status');
-    const guidance = target ? (targetTurns === null ? 'บล็อกนี้ยังไม่มีขั้วข้างเคียงให้ต่อ' :
+    const guidance = target ? (targetTurns === null ? (desired ? 'เลือกบล็อกให้ตรงกับจุดนี้' : 'บล็อกนี้ยังไม่มีขั้วข้างเคียงให้ต่อ') :
       targetTurns === 0 ? 'ทิศนี้ต่อขั้วกับบล็อกข้างเคียงได้แล้ว' : 'หมุนอีก ' + targetTurns * 90 + '° เพื่อให้ขั้วเข้าที่') :
+      fixed ? 'ทำจุดที่มีเลขให้ครบ แตะบล็อกที่วางแล้วเพื่อหมุนได้' :
       !previewKind ? 'เลือกบล็อกเพื่อดูช่องที่ต่อขั้วได้' :
       !board.some(Boolean) ? 'กระดานยังว่าง วางแผ่นแรกในช่องใดก็ได้' :
       guideCount ? 'แตะช่องที่มีเลขเพื่อวาง หรือแตะบล็อกที่วางแล้วเพื่อเลือกหมุน' :
       'ยังไม่มีช่องว่างที่ต่อขั้วกับบล็อกนี้ได้';
     if (!get('placement-help').hidden) {
-      get('placement-count').textContent = target ? 'เลือกหมุน ' + PARTS[target.kind][0] :
+      get('ready-key').textContent = fixed ? '✓ ทำถูกแล้ว' : '✓ วางได้เลย';
+      get('placement-count').textContent = fixed ? (currentStage().goal === 'repair' ? 'แก้แล้ว ' : 'เติมแล้ว ') +
+        completedTargets() + '/' + targets.size + ' จุด' : target ? 'เลือกหมุน ' + PARTS[target.kind][0] :
         'ช่องแนะนำ ' + guideCount + ' จุด';
       if (status.textContent !== guidance) status.textContent = guidance;
     }
@@ -383,28 +420,35 @@ function startGame() {
       cell.classList.toggle('short', Boolean(result?.shorted && result.paths.some(path =>
         path.loads.length === 0 && path.cells.includes(i))));
       cell.dataset.index = i;
+      if (part) cell.innerHTML = symbol(part.kind, part.rotation, switchOpen);
       if (target && i === rotationTarget) {
         cell.dataset.turnTarget = targetTurns === 0 ? 'ready' : targetTurns ? 'rotate' : 'selected';
         cell.setAttribute('aria-pressed','true');
       }
-      const turns = guides[i];
-      const point = turns == null ? 0 : ++number;
-      const placement = !point ? '' : ' จุดแนะนำ ' + point + (turns === 0 ?
-        ' วางได้เลย' : ' หมุนตามเข็มนาฬิกา ' + 90 * turns + ' องศาก่อนวาง');
+      const required = targets.get(i);
+      const correct = required && turnsToTarget(part, required.expected) === 0;
+      const turns = required ? turnsToTarget(part || (previewKind && tile(previewKind, previewRotation)), required.expected) : guides[i];
+      const point = required ? required.number : turns == null ? 0 : ++number;
+      const action = correct ? '✓' : required && !required.expected ? 'ลบ' :
+        turns === 0 ? (required ? 'วาง' : '✓') : turns ? '↻ ' + 90 * turns + '°' : part ? '!' : '';
+      const placement = !point ? '' : (required ? ' จุดที่ต้องทำ ' : ' จุดแนะนำ ') + point +
+        (correct ? ' ถูกต้องแล้ว' : turns ? ' หมุนตามเข็มนาฬิกา ' + 90 * turns + ' องศา' :
+          required && !required.expected ? ' ลบสายไฟ' : turns === 0 ? ' วางได้เลย' : '');
       cell.setAttribute('aria-label', 'แถว ' + (Math.floor(i / columns) + 1) + ' ช่อง ' + (i % columns + 1) +
         (part ? ' ' + PARTS[part.kind][0] + ' มุม ' + part.rotation * 90 + ' องศา' : ' ว่าง') +
         (active ? ' ทำงาน' : '') + placement);
       if (point) {
-        cell.dataset.guide = turns === 0 ? 'ready' : 'rotate';
+        if (required) cell.dataset.fixedTarget = correct ? 'correct' : turns ? 'rotate' : part ? 'wrong' : 'pending';
+        if (!part && turns != null && !correct) cell.dataset.guide = turns === 0 ? 'ready' : 'rotate';
         const badge = item('span', String(point));
         badge.className = 'placement-number';
         badge.setAttribute('aria-hidden','true');
-        const marker = item('span', turns === 0 ? '✓' : '↻ ' + 90 * turns + '°');
+        const marker = item('span',action);
         marker.className = 'placement-marker';
         marker.setAttribute('aria-hidden', 'true');
-        cell.append(badge,marker);
+        cell.append(badge);
+        if (action) cell.append(marker);
       }
-      if (part) cell.innerHTML = symbol(part.kind, part.rotation, switchOpen);
       if (active) {
         const effect = item('span', PARTS[part.kind][4]);
         effect.className = 'effect';
@@ -415,6 +459,9 @@ function startGame() {
       return cell;
     }));
     renderFlow();
+  }
+  function completedTargets() {
+    return [...targets.values()].filter(({index, expected}) => turnsToTarget(board[index], expected) === 0).length;
   }
   function renderFlow() {
     const boardElement = get('board');
@@ -566,7 +613,7 @@ function startGame() {
     selected = null;
     renderMatches();
     renderTools();
-    get('power').textContent = 'ตรงกัน ' + matched.size + ' / ' + matches.length;
+    get('power').textContent = 'เติมแล้ว ' + matched.size + '/' + matches.length + ' จุด';
     get('feedback').textContent = 'ถูกต้อง! ' + explanation;
     buddy('happy', explanation);
     if (matched.size === matches.length) {
@@ -663,10 +710,13 @@ function startGame() {
     get('board-scroll').setAttribute('aria-label', 'พื้นที่เลื่อนกระดานวงจร');
     get('activity').classList.toggle('free-activity', free);
     get('placement-help').hidden = matching;
-    get('reference').hidden = !assessment;
+    get('reference').hidden = !assessment && stage.goal !== 'final';
     get('lesson-panel').hidden = assessment;
     get('hint-panel').hidden = assessment;
     if (assessment) renderReference(stage);
+    if (stage.goal === 'final') renderReference({pattern:stageSolutions.final,
+      description:'วงจรขนานสองแขนง แขนงบนมีหลอดไฟ แขนงล่างมีหลอดไฟต่อกับพัดลม'});
+    targets = new Map(stageTargets(stage).map(target => [target.index,target]));
     get('circuit-tools').hidden = matching;
     get('lab-title').textContent = matching ? 'โต๊ะจับคู่สัญลักษณ์' : 'โต๊ะประกอบวงจร';
     columns = free ? 8 : WIDTH;
@@ -692,7 +742,7 @@ function startGame() {
     invalidate();
     if (matching) {
       renderMatches();
-      get('power').textContent = 'ตรงกัน 0 / ' + matches.length;
+      get('power').textContent = 'เติมแล้ว 0/' + matches.length + ' จุด';
     }
     renderTools();
     renderNav();
@@ -786,9 +836,12 @@ function startGame() {
       'ยังไม่มีเส้นทางปิดผ่านอุปกรณ์ ลองตรวจทิศทางขั้ว สายต่อ และสวิตช์';
     if (sources !== 1) message = 'วงจรนี้ต้องใช้ถ่านไฟฉาย 1 แผ่น ขณะนี้มี ' + sources + ' แผ่น';
     if (result.limited) message = 'วงจรมีเส้นทางให้ตรวจจำนวนมาก ลองลดทางแยกก่อนทดสอบอีกครั้ง';
+    const filled = completedTargets();
+    const finished = filled === targets.size;
+    if (!finished) message += ' ทำถูกแล้ว ' + filled + '/' + targets.size + ' จุด';
     get('power').textContent = result.limited ? 'ตรวจได้ไม่ครบ' : sources === 1 ? status : 'ตรวจแหล่งจ่าย';
     if (stage.goal === 'assessment' && grade) {
-      const correct = matchesAssessment(stage.type, board, result);
+      const correct = finished && matchesAssessment(stage.type, board, result);
       get('feedback').dataset.tone = correct ? 'right' : 'wrong';
       get('feedback').textContent = correct ? 'ผ่านข้อนี้แล้ว! ' + stage.explanation :
         'ยังไม่ตรงกับภาพ ลองตรวจจำนวนอุปกรณ์และเส้นทางของแต่ละแขนง แล้วทดสอบอีกครั้ง';
@@ -798,7 +851,7 @@ function startGame() {
         save();
         renderNav();
       }
-    } else if (current < stageCount && meetsGoal(stage.goal, board, result, switchOpen, observations)) {
+    } else if (current < stageCount && finished && meetsGoal(stage.goal, board, result, switchOpen, observations)) {
       message += ' ภารกิจสำเร็จ ทำคำถามใบงานเพื่อผ่านด่าน';
       if (stage.goal === 'fan' && switchOpen) message = 'พัดลมหยุดเมื่อเปิดสวิตช์ ทดสอบครบทั้งสองสถานะแล้ว ทำคำถามใบงานเพื่อผ่านด่าน';
       showQuiz(stage);
