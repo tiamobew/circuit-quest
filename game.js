@@ -213,7 +213,9 @@ function startGame() {
     return [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2,'0')).join(':');
   }
   function updateTimer() {
-    if (player) get('timer').textContent = formatTime((completedAt || Date.now()) - startedAt);
+    if (!player) return;
+    const label = 'เวลา ' + formatTime((completedAt || Date.now()) - startedAt);
+    if (get('timer').textContent !== label) get('timer').textContent = label;
   }
   function buddy(mood, message) {
     get('buddy').dataset.mood = mood;
@@ -639,4 +641,8 @@ function startGame() {
   get('papers').replaceChildren(...stages.slice(0, stageCount).map(stage =>
     item('li', stage.title + ' · ' + stage.q)));
   setInterval(updateTimer, 250);
+  const header = document.querySelector('.top');
+  const positionStickyPalette = () => document.documentElement.style.setProperty('--game-header', header.offsetHeight + 'px');
+  positionStickyPalette();
+  new ResizeObserver(positionStickyPalette).observe(header);
 }
