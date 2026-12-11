@@ -193,6 +193,8 @@ function startGame() {
   const stageCount = stages.length - 1;
   let passed = 0;
   let player = '', startedAt = 0, completedAt = 0, legacyPassed = 0, muted = false, audio;
+  const narrator = get('narrator');
+  let voiceRequest = 0;
   let matched = new Set();
   const progressByName = new Map();
   let current, board, selected, rotation, switchOpen, observations, result;
@@ -220,6 +222,20 @@ function startGame() {
   function buddy(mood, message) {
     get('buddy').dataset.mood = mood;
     get('buddy-message').textContent = message;
+  }
+  function stopVoice() {
+    voiceRequest++;
+    narrator.pause();
+    get('voice-status').textContent = '';
+  }
+  function playVoice(clip) {
+    stopVoice();
+    if (muted) return;
+    const request = voiceRequest;
+    narrator.src = 'voice-' + clip + '.wav';
+    narrator.play().catch(() => {
+      if (request === voiceRequest) get('voice-status').textContent = 'เปิดเสียงไม่ได้ในขณะนี้ อ่านคำใบ้ด้านบนได้เลย';
+    });
   }
   function answerSound(correct) {
     if (muted || !window.AudioContext) return;
@@ -449,6 +465,8 @@ function startGame() {
     renderTools();
   }
   function load(index) {
+    stopVoice();
+    get('hint-panel').open = false;
     current = index;
     const stage = currentStage();
     const matching = stage.goal === 'match';
@@ -578,11 +596,26 @@ function startGame() {
     get('certificate').hidden = false;
     get('certificate').scrollIntoView({block:'center'});
   };
+  function renderSound() {
+    get('sound').textContent = muted ? '🔇 เปิดเสียง' : '🔊 ปิดเสียง';
+    get('sound').setAttribute('aria-pressed', String(!muted));
+    get('read-hint').disabled = muted;
+  }
+  try { muted = localStorage.getItem('circuit-quest-muted') === 'true'; }
+  catch { /* Default to sound enabled. */ }
+  renderSound();
   get('sound').onclick = () => {
     muted = !muted;
-    get('sound').textContent = muted ? '🔇 ปิดเสียง' : '🔊 เสียง';
-    get('sound').setAttribute('aria-pressed', String(!muted));
+    if (muted) stopVoice();
+    renderSound();
+    try { localStorage.setItem('circuit-quest-muted', String(muted)); }
+    catch { /* The setting still applies to the current page. */ }
   };
+  get('hint-panel').querySelector('summary').onclick = () => {
+    if (get('hint-panel').open) stopVoice();
+    else playVoice('stage-' + (current + 1));
+  };
+  get('read-hint').onclick = () => playVoice('stage-' + (current + 1));
   const nameInput = get('player-name');
   nameInput.oninput = () => nameInput.setCustomValidity('');
   get('start-form').onsubmit = event => {
@@ -616,9 +649,11 @@ function startGame() {
     get('enrollment').hidden = true;
     get('activity').hidden = false;
     load(Math.min(passed, stageCount - 1));
+    playVoice('welcome');
     get('levels').querySelector('[aria-current="true"]').focus();
   };
   get('change-player').onclick = () => {
+    stopVoice();
     player = '';
     get('player').textContent = '';
     get('progress').textContent = 'ผ่าน 0 / ' + stageCount + ' ด่าน';

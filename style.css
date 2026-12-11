@@ -75,7 +75,7 @@ nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:1.2rem 0}nav button[aria-curren
 @media(max-width:1000px){#palette.circuit-palette{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){#palette.circuit-palette{grid-template-columns:repeat(2,minmax(0,1fr))}.lab{padding-inline:.55rem}.part-face .match-visual,.part-diagram{height:54px}#board{padding:5px;gap:3px}.cell{border-radius:7px}}
 
-body{font-family:"IBM Plex Sans Thai",system-ui,"Leelawadee UI",sans-serif}
+body{font-family:"Noto Sans Thai",system-ui,"Leelawadee UI",sans-serif}
 .top{position:sticky;top:0;z-index:8}
 #palette.match-palette{top:var(--game-header,0px)}
 #timer{white-space:nowrap}
@@ -93,3 +93,5 @@ body{font-family:"IBM Plex Sans Thai",system-ui,"Leelawadee UI",sans-serif}
 @keyframes mascot-blink{0%,88%,94%,100%{opacity:0}89%,95%{opacity:1}92%,97%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.mascot-portrait,.mascot-lid,.mascot-hand,.buddy[data-mood=happy] .mascot-portrait{animation:none}}
 .mascot-art:first-child{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,15.5% 63%,22% 60%,27.5% 66%,30.5% 68%,28.5% 76%,23% 76%,17% 72%,15.5% 63%,0 0)}
+#read-hint{margin-top:.45rem;font-size:.9rem}
+#voice-status:empty{display:none}
