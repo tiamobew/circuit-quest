@@ -452,7 +452,17 @@ function startGame() {
       cell.classList.toggle('short', Boolean(result?.shorted && result.paths.some(path =>
         path.loads.length === 0 && path.cells.includes(i))));
       cell.dataset.index = i;
-      if (part) cell.innerHTML = symbol(part.kind, part.rotation, switchOpen);
+      if (part) {
+        cell.innerHTML = symbol(part.kind, part.rotation, switchOpen);
+        for (const port of PARTS[part.kind][1]) {
+          const direction = (port + part.rotation) % 4;
+          if (direction !== 1 && direction !== 3) continue;
+          const extension = item('span','');
+          extension.className = 'port-extension ' + (direction === 1 ? 'port-right' : 'port-left');
+          extension.setAttribute('aria-hidden','true');
+          cell.append(extension);
+        }
+      }
       if (target && i === rotationTarget) {
         cell.dataset.turnTarget = targetTurns === 0 ? 'ready' : targetTurns ? 'rotate' : 'selected';
         cell.setAttribute('aria-pressed','true');
@@ -1078,7 +1088,10 @@ function startGame() {
     const edges = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
     const top = element.getBoundingClientRect().top + window.scrollY;
     const height = window.innerHeight - top - 24;
-    const next = Math.min(64, Math.max(21, Math.floor((height - edges - (rows - 1) * gap) / rows))) + 'px';
+    const width = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const horizontalLimit = Math.floor((width - (columns - 1) * (parseFloat(style.columnGap) || 0)) / columns);
+    const next = Math.max(16, Math.min(64, horizontalLimit,
+      Math.max(21, Math.floor((height - edges - (rows - 1) * gap) / rows)))) + 'px';
     if (element.style.getPropertyValue('--workspace-cell') !== next) {
       element.style.setProperty('--workspace-cell', next);
     }

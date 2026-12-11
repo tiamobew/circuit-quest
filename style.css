@@ -430,3 +430,20 @@ footer p + p{margin-top:.2rem}
 #hero-buddy .buddy p{line-height:1.45}
 #brand-buddy .mascot{flex-basis:39px;width:39px}
 @media(max-width:560px){#hero-buddy .buddy{gap:.56rem;padding:.45rem .6rem}}
+
+.playing #board-area #board{width:100%;min-width:0}
+.playing #board .cell{aspect-ratio:auto;height:var(--workspace-cell,48px)}
+.playing #board .cell > .symbol{width:min(100%,var(--workspace-cell,48px));height:100%}
+#board .port-extension{position:absolute;top:50%;width:max(0px,calc((100% - var(--workspace-cell,48px)) / 2 + 1px));height:clamp(2px,calc(var(--workspace-cell,48px) / 14),5px);background:currentColor;transform:translateY(-50%);pointer-events:none}
+#board .port-left{left:0}
+#board .port-right{right:0}
+#board .cell.live-wire .port-extension{background:#f1fffc;box-shadow:0 0 4px #4effd1}
+#board .cell.active .running-fan,#board .cell.active .running-bulb{max-width:calc(var(--workspace-cell,48px) * .58)}
+#circuit-tools #rotate{background:#dceaff;border-color:#7299cb;color:#153d72}
+#circuit-tools #rotate:disabled{background:#edf1f6;color:#637187}
+@media(min-width:1100px){
+  .playing .lab:has(.circuit-palette){grid-template-areas:"heading heading" "tools tools" "palette board" "result result"}
+}
+@media(max-width:760px){
+  .playing #circuit-tools{grid-template-columns:1.28fr .72fr .94fr 1fr 1.1fr}
+}
