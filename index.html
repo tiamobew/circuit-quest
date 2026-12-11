@@ -8,11 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=10">
-<script src="game.js?v=9" defer></script>
+<link rel="stylesheet" href="style.css?v=11">
+<script src="game.js?v=11" defer></script>
 </head>
 <body>
-<audio id="narrator" src="voice-welcome.wav?v=8" preload="none" hidden></audio>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ</div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><span id="progress">ผ่าน 0 / 9 ด่าน</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
 <main>
 <section class="hero">
@@ -35,10 +34,15 @@
 </div>
 <div id="activity" hidden>
 <nav id="levels" aria-label="เลือกด่าน"></nav>
+<section id="assessment-nav" class="panel" aria-labelledby="assessment-heading">
+<div class="lab-heading"><h2 id="assessment-heading">แบบทดสอบภาคปฏิบัติ · แนว O-NET ป.6</h2><strong id="assessment-score">ผ่าน 0 / 3 ข้อ</strong></div>
+<div id="assessment-buttons" aria-label="เลือกข้อทดสอบ"></div>
+</section>
 <div class="layout">
 <section class="panel mission">
 <p id="difficulty" class="eyebrow"></p><h2 id="title"></h2><p id="task"></p>
-<details><summary>ความรู้ก่อนทดลอง</summary><p id="lesson"></p></details>
+<figure id="reference" hidden><figcaption>ภาพวงจรโจทย์</figcaption><div id="reference-diagram" role="img"></div></figure>
+<details id="lesson-panel"><summary>ความรู้ก่อนทดลอง</summary><p id="lesson"></p></details>
 <details id="hint-panel"><summary>ขอคำใบ้</summary><p id="hint"></p></details>
 <section id="quiz" aria-labelledby="question" hidden><h3 id="question"></h3><div id="options"></div></section>
 <p id="feedback" role="status"></p>
@@ -55,7 +59,7 @@
 <div id="board" aria-label="กระดานวงจร 6 คอลัมน์ 5 แถว"></div>
 <div class="tools" id="circuit-tools">
 <button id="rotate">หมุน 90°</button><button id="erase">ยางลบ</button><button id="switch" class="toggle" aria-pressed="true">ปิดวงจร · ON</button><button id="reset">คืนค่าเริ่มต้น</button>
-<button id="run" class="primary">⚡ ทดสอบวงจร</button>
+<button id="run" class="primary"><span class="test-bolt" aria-hidden="true">⚡</span> ทดสอบวงจร</button>
 </div><p id="result" role="status"></p>
 </section>
 </div>

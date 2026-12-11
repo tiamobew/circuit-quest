@@ -52,6 +52,20 @@ const tile = (kind, rotation = 0) => ({kind, rotation});
 const loop = {0:tile('bend',1), 1:tile('battery'), 2:tile('wire'), 3:tile('bend',2),
   6:tile('wire',1), 9:tile('wire',1), 12:tile('bend'), 13:tile('wire'), 14:tile('wire'), 15:tile('bend',3)};
 const branch = {...loop, 6:tile('tee',1), 7:tile('wire'), 8:tile('wire'), 9:tile('tee',3)};
+const assessments = [
+  {title:'หลอดไฟกับสวิตช์', type:'switch', pattern:{...loop,13:tile('bulb'),14:tile('switch')},
+   task:'สร้างวงจรตามภาพให้หลอดไฟ 1 ดวงติดเมื่อสวิตช์อยู่ที่ ON',
+   description:'เซลล์ไฟฟ้าหนึ่งเซลล์ หลอดไฟหนึ่งดวง และสวิตช์ปิดหนึ่งตัวต่ออยู่ในเส้นทางเดียว',
+   explanation:'สวิตช์อยู่ในเส้นทางเดียวกับหลอดไฟ เมื่อปิดสวิตช์วงจรจึงครบและหลอดติด'},
+  {title:'หลอดไฟสองดวงแบบอนุกรม', type:'series', pattern:{...loop,13:tile('bulb'),14:tile('bulb')},
+   task:'สร้างวงจรตามภาพให้หลอดไฟ 2 ดวงอยู่บนเส้นทางเดียวกัน',
+   description:'เซลล์ไฟฟ้าหนึ่งเซลล์และหลอดไฟสองดวงต่อเรียงกันในเส้นทางเดียว',
+   explanation:'หลอดทั้งสองดวงอยู่บนเส้นทางเดียวกัน ถ้าถอดหนึ่งดวง อีกดวงจะดับ'},
+  {title:'หลอดไฟสองดวงแบบขนาน', type:'parallel', pattern:{...branch,7:tile('bulb'),13:tile('bulb')},
+   task:'สร้างวงจรตามภาพโดยแยกหลอดไฟ 2 ดวงให้อยู่คนละแขนง',
+   description:'เซลล์ไฟฟ้าหนึ่งเซลล์ต่อกับทางแยกสองแขนง โดยมีหลอดไฟหนึ่งดวงในแต่ละแขนง',
+   explanation:'หลอดสองดวงอยู่คนละแขนง ถอดหนึ่งดวงแล้วอีกแขนงยังเป็นวงจรปิดได้'}
+];
 const stages = [
   {title:'จับคู่สัญลักษณ์ไฟฟ้า', level:'ง่าย', setup:{}, tools:['pack','open','fan','bulb','cross','wire','switch','battery'],
    task:'ลากแผ่นสัญลักษณ์ไปวางใต้ภาพที่ตรงกัน หรือแตะแผ่นแล้วแตะช่องใต้ภาพ จับคู่ให้ครบ 8 ภาพ',
@@ -109,7 +123,12 @@ const stages = [
   {title:'ทดลองอิสระ', level:'ห้องทดลอง', setup:{}, tools:circuitParts,
    task:'สร้างวงจรของตัวเอง ทดลองเปลี่ยนแผ่นและสังเกตว่าอุปกรณ์ใดทำงาน',
    lesson:'แผ่นที่มีขั้วหันเข้าหากันจึงเชื่อมต่อกัน ใช้ถ่านไฟฉายหนึ่งแผ่นต่อวงจร',
-   hint:'เริ่มจากแบตเตอรี่ หลอดไฟ สายตรง และสายงอ 4 มุม'}
+   hint:'เริ่มจากแบตเตอรี่ หลอดไฟ สายตรง และสายงอ 4 มุม'},
+  ...assessments.map((question, index) => ({
+    ...question, goal:'assessment', index, setup:{},
+    tools:['battery','bulb','wire','bend',...(question.type === 'switch' ? ['switch'] :
+      question.type === 'parallel' ? ['tee'] : [])]
+  }))
 ];
 const WIDTH = 6;
 const HEIGHT = 5;
@@ -207,16 +226,40 @@ function meetsGoal(goal, board, result, switchOpen, observations) {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = {PARTS, stages, tile, analyze, meetsGoal, placementGuide};
+function matchesAssessment(type, board, result) {
+  const {paths, powered, shorted} = result;
+  if (shorted || !paths.length) return false;
+  const used = new Set(paths.flatMap(path => path.cells));
+  const connected = board.every((part, index) => {
+    if (!part) return true;
+    if (part.kind !== 'battery' && !used.has(index)) return false;
+    return PARTS[part.kind][1].every(port => {
+      const direction = (port + part.rotation) % 4;
+      const other = board[neighbor(index, direction)];
+      return other && PARTS[other.kind][1].some(endpoint =>
+        (endpoint + other.rotation) % 4 === (direction + 2) % 4);
+    });
+  });
+  if (!connected) return false;
+  const bulbs = [...powered].filter(index => board[index].kind === 'bulb');
+  const switches = board.filter(part => part?.kind === 'switch').length;
+  if (type === 'switch') return paths.length === 1 && powered.size === 1 && bulbs.length === 1 && switches === 1;
+  if (powered.size !== 2 || bulbs.length !== 2 || switches) return false;
+  if (type === 'series') return paths.length === 1;
+  return paths.length === 2 && paths.every(path => path.loads.length === 1) &&
+    paths[0].loads[0] !== paths[1].loads[0];
+}
+
+if (typeof module !== 'undefined') module.exports = {PARTS, stages, tile, analyze, meetsGoal, placementGuide, matchesAssessment};
 
 if (typeof document !== 'undefined') startGame();
 
 function startGame() {
   const get = id => document.getElementById(id);
-  const stageCount = stages.length - 1;
+  const stageCount = stages.findIndex(stage => !stage.goal);
+  let assessmentPassed = new Set();
   let passed = 0;
   let player = '', startedAt = 0, completedAt = 0, legacyPassed = 0, muted = false, audio;
-  const narrator = get('narrator');
   let matched = new Set();
   const progressByName = new Map();
   let current, board, selected, rotation, switchOpen, observations, result;
@@ -227,7 +270,7 @@ function startGame() {
     return element;
   };
   function save() {
-    const progress = {passed, startedAt, completedAt};
+    const progress = {passed, startedAt, completedAt, assessments:[...assessmentPassed]};
     progressByName.set(player, progress);
     try { localStorage.setItem('circuit-quest-v3:' + player, JSON.stringify(progress)); }
     catch { /* Progress remains available while the page is open. */ }
@@ -244,14 +287,6 @@ function startGame() {
   function buddy(mood, message) {
     get('buddy').dataset.mood = mood;
     get('buddy-message').textContent = message;
-  }
-  function stopVoice() {
-    narrator.pause();
-  }
-  function playWelcome() {
-    if (muted) return;
-    narrator.currentTime = 0;
-    narrator.play().catch(() => {});
   }
   function answerSound(correct) {
     if (muted || !window.AudioContext) return;
@@ -284,7 +319,7 @@ function startGame() {
   }
   function renderNav() {
     get('progress').textContent = 'ผ่าน ' + passed + ' / ' + stageCount + ' ด่าน';
-    get('levels').replaceChildren(...stages.map((stage, i) => {
+    get('levels').replaceChildren(...stages.slice(0, stageCount + 1).map((stage, i) => {
       const button = item('button', (i < passed && i < stageCount ? '✓ ' : '') +
         (i === stageCount ? stage.title : (i + 1) + ' · ' + stage.title));
       button.disabled = i > passed && i !== stageCount;
@@ -292,6 +327,16 @@ function startGame() {
       button.onclick = () => load(i);
       return button;
     }));
+    get('assessment-buttons').replaceChildren(...assessments.map((question, index) => {
+      const button = item('button', (assessmentPassed.has(index) ? '✓ ' : '') + 'ข้อ ' + (index + 1) + ' · ' + question.title);
+      button.setAttribute('aria-current', String(current === stageCount + index + 1));
+      button.onclick = () => {
+        load(stageCount + index + 1);
+        get('title').scrollIntoView({block:'nearest'});
+      };
+      return button;
+    }));
+    get('assessment-score').textContent = 'ผ่าน ' + assessmentPassed.size + ' / ' + assessments.length + ' ข้อ';
     get('award').hidden = passed < stageCount;
   }
   function renderBoard(previewKind = selected, previewRotation = rotation) {
@@ -333,6 +378,40 @@ function startGame() {
         cell.append(effect);
       }
       cell.onclick = () => place(i);
+      return cell;
+    }));
+    renderFlow();
+  }
+  function renderFlow() {
+    const boardElement = get('board');
+    boardElement.querySelector('.flow-overlay')?.remove();
+    if (!result?.powered.size || boardElement.hidden) return;
+    const bounds = boardElement.getBoundingClientRect();
+    const source = board.findIndex(part => part?.kind === 'battery');
+    const geometry = [...boardElement.children].map(cell => cell.getBoundingClientRect());
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.classList.add('flow-overlay');
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('viewBox','0 0 ' + bounds.width + ' ' + bounds.height);
+    for (const route of result.paths) {
+      const points = [source, ...route.cells, source].map(index => {
+        const box = geometry[index];
+        return [box.left - bounds.left + box.width / 2, box.top - bounds.top + box.height / 2].join(',');
+      });
+      const path = document.createElementNS(svg.namespaceURI,'polyline');
+      path.setAttribute('points',points.join(' '));
+      path.setAttribute('pathLength','100');
+      svg.append(path);
+    }
+    boardElement.append(svg);
+  }
+  function renderReference(stage) {
+    const diagram = get('reference-diagram');
+    diagram.setAttribute('aria-label',stage.description);
+    diagram.replaceChildren(...Array.from({length:12},(_, index) => {
+      const part = stage.pattern[Math.floor(index / 4) * WIDTH + index % 4];
+      const cell = item('span','');
+      if (part) cell.innerHTML = symbol(part.kind,part.rotation);
       return cell;
     }));
   }
@@ -499,22 +578,27 @@ function startGame() {
     if (current >= passed) {
       get('quiz').hidden = true;
       get('feedback').textContent = '';
+      get('feedback').removeAttribute('data-tone');
     }
     renderBoard();
     renderTools();
   }
   function load(index) {
-    stopVoice();
     get('hint-panel').open = false;
     current = index;
     const stage = currentStage();
     const matching = stage.goal === 'match';
+    const assessment = stage.goal === 'assessment';
     matched = new Set();
     get('matches').hidden = !matching;
     get('palette').classList.toggle('match-palette', matching);
     get('palette').classList.toggle('circuit-palette', !matching);
     get('board').hidden = matching;
     get('placement-help').hidden = matching;
+    get('reference').hidden = !assessment;
+    get('lesson-panel').hidden = assessment;
+    get('hint-panel').hidden = assessment;
+    if (assessment) renderReference(stage);
     get('circuit-tools').hidden = matching;
     get('lab-title').textContent = matching ? 'โต๊ะจับคู่สัญลักษณ์' : 'โต๊ะประกอบวงจร';
     board = Array.from({length:WIDTH * HEIGHT}, (_, i) => stage.setup[i] || null);
@@ -522,9 +606,10 @@ function startGame() {
     rotation = 0;
     switchOpen = false;
     observations = {};
-    get('difficulty').textContent = index < stageCount ? 'ด่าน ' + (index + 1) + ' · ' + stage.level : stage.level;
+    get('difficulty').textContent = assessment ? 'แบบทดสอบภาคปฏิบัติ · ข้อ ' + (stage.index + 1) :
+      index < stageCount ? 'ด่าน ' + (index + 1) + ' · ' + stage.level : stage.level;
     get('title').textContent = stage.title;
-    for (const key of ['task','lesson','hint']) get(key).textContent = stage[key];
+    for (const key of ['task','lesson','hint']) get(key).textContent = stage[key] || '';
     get('quiz').hidden = true;
     get('feedback').textContent = index < passed ? 'ผ่านด่านนี้แล้ว เล่นซ้ำได้' : '';
     get('feedback').removeAttribute('data-tone');
@@ -554,11 +639,15 @@ function startGame() {
   get('erase').onclick = () => { selected = null; renderTools(); renderBoard(); };
   get('switch').onclick = () => {
     switchOpen = !switchOpen;
+    if (currentStage().goal === 'assessment') {
+      get('feedback').textContent = '';
+      get('feedback').removeAttribute('data-tone');
+    }
     renderTools();
-    runCircuit();
+    runCircuit(false);
   };
   get('reset').onclick = () => load(current);
-  function runCircuit() {
+  function runCircuit(grade = true) {
     const stage = currentStage();
     result = analyze(board, switchOpen);
     const {paths, powered, shorted, sources} = result;
@@ -582,7 +671,18 @@ function startGame() {
       'ยังไม่มีเส้นทางปิดผ่านอุปกรณ์ ลองตรวจทิศทางขั้ว สายต่อ และสวิตช์';
     if (sources !== 1) message = 'วงจรนี้ต้องใช้ถ่านไฟฉาย 1 แผ่น ขณะนี้มี ' + sources + ' แผ่น';
     get('power').textContent = sources === 1 ? status : 'ตรวจแหล่งจ่าย';
-    if (current < stageCount && meetsGoal(stage.goal, board, result, switchOpen, observations)) {
+    if (stage.goal === 'assessment' && grade) {
+      const correct = matchesAssessment(stage.type, board, result);
+      get('feedback').dataset.tone = correct ? 'right' : 'wrong';
+      get('feedback').textContent = correct ? 'ผ่านข้อนี้แล้ว! ' + stage.explanation :
+        'ยังไม่ตรงกับภาพ ลองตรวจจำนวนอุปกรณ์และเส้นทางของแต่ละแขนง แล้วทดสอบอีกครั้ง';
+      answerSound(correct);
+      if (correct) {
+        assessmentPassed.add(stage.index);
+        save();
+        renderNav();
+      }
+    } else if (current < stageCount && meetsGoal(stage.goal, board, result, switchOpen, observations)) {
       message += ' ภารกิจสำเร็จ ทำคำถามใบงานเพื่อผ่านด่าน';
       if (stage.goal === 'fan' && switchOpen) message = 'พัดลมหยุดเมื่อเปิดสวิตช์ ทดสอบครบทั้งสองสถานะแล้ว ทำคำถามใบงานเพื่อผ่านด่าน';
       showQuiz(stage);
@@ -595,7 +695,7 @@ function startGame() {
     get('result').textContent = message;
     renderBoard();
   }
-  get('run').onclick = runCircuit;
+  get('run').onclick = () => runCircuit();
   function checkAnswer(answer, button) {
     const stage = currentStage();
     const correct = answer === stage.key;
@@ -645,7 +745,6 @@ function startGame() {
   renderSound();
   get('sound').onclick = () => {
     muted = !muted;
-    if (muted) stopVoice();
     renderSound();
     try { localStorage.setItem('circuit-quest-muted', String(muted)); }
     catch { /* The setting still applies to the current page. */ }
@@ -673,6 +772,8 @@ function startGame() {
     }
     catch { /* Continue with in-memory progress. */ }
     passed = Number.isInteger(saved?.passed) ? Math.max(0, Math.min(stageCount,saved.passed)) : 0;
+    assessmentPassed = new Set(Array.isArray(saved?.assessments) ?
+      saved.assessments.filter(index => Number.isInteger(index) && index >= 0 && index < assessments.length) : []);
     startedAt = saved?.startedAt || Date.now();
     completedAt = passed === stageCount ? saved?.completedAt || Date.now() : 0;
     save();
@@ -683,11 +784,9 @@ function startGame() {
     get('enrollment').hidden = true;
     get('activity').hidden = false;
     load(Math.min(passed, stageCount - 1));
-    playWelcome();
     get('levels').querySelector('[aria-current="true"]').focus();
   };
   get('change-player').onclick = () => {
-    stopVoice();
     player = '';
     get('player').textContent = '';
     get('progress').textContent = 'ผ่าน 0 / ' + stageCount + ' ด่าน';
@@ -714,4 +813,5 @@ function startGame() {
   const positionStickyPalette = () => document.documentElement.style.setProperty('--game-header', header.offsetHeight + 'px');
   positionStickyPalette();
   new ResizeObserver(positionStickyPalette).observe(header);
+  new ResizeObserver(renderFlow).observe(get('board'));
 }

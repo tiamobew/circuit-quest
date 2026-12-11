@@ -196,3 +196,25 @@ nav button{font-size:.9rem;padding:.38rem .6rem}
   #palette.circuit-palette .device-block{font-size:.84rem}
 }
 @media print{body[data-print] main{padding:0}}
+
+#assessment-nav{margin:0 0 .65rem}
+#assessment-score{white-space:nowrap;color:#204675;font-size:.85rem}
+#assessment-buttons{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem}
+#assessment-buttons button[aria-current=true]{background:#d9e9ff;border-color:#3671ce;color:#103f86}
+#reference{margin:.7rem 0;padding:.55rem;border:1px solid #bbd5ec;border-radius:11px;background:#f4faff}
+#reference figcaption{font-weight:750;color:#154777}
+#reference-diagram{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:240px;margin:.3rem auto;color:#17334c}
+#reference-diagram span{display:grid;place-items:center;aspect-ratio:1}
+#reference-diagram .symbol{overflow:visible}
+#circuit-tools #run{order:-1;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:49px;padding:.4rem .9rem;color:#142942;background:linear-gradient(#ffe26f,#ffc237);border-color:#c78111;box-shadow:0 3px #b77412;font-size:1rem;font-weight:850}
+.test-bolt{display:grid;place-items:center;line-height:1;width:1.65rem;height:1.65rem;border-radius:50%;background:#234166;color:#fff;font-size:.95rem}
+#board{position:relative}
+.flow-overlay{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none;border-radius:inherit}
+.flow-overlay polyline{fill:none;stroke:#ffef75;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1.25 7.75;filter:drop-shadow(0 0 3px #ffae1d);animation:current-flow 1.45s linear infinite}
+@keyframes current-flow{to{stroke-dashoffset:-18}}
+@media (max-width:480px){
+  #circuit-tools #run{width:100%}
+  #assessment-nav .lab-heading{flex-wrap:wrap}
+  #assessment-buttons button{font-size:.85rem}
+}
+@media(prefers-reduced-motion:reduce){.flow-overlay polyline{animation:none}}
