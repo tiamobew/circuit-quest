@@ -8,15 +8,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=17">
-<script src="game.js?v=17" defer></script>
+<link rel="stylesheet" href="style.css?v=18">
+<script src="game.js?v=18" defer></script>
 </head>
 <body>
-<header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ</div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><span id="progress">ผ่าน 0 / 9 ด่าน</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
+<header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ <div id="brand-buddy"></div></div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><span id="progress">ผ่าน 0 / 9 ด่าน</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
 <main>
 <section class="hero">
 <div><p class="eyebrow">ห้องทดลองวิทยาศาสตร์ · ป.6</p><h1>เมืองจิ๋ว <em>พลังไฟ</em></h1><p>เลือกบล็อก ต่อวงจร แล้วปลุกเมืองให้ทำงาน!</p></div>
-<div class="city" aria-hidden="true"><span>💡</span><span>🏡</span><span>⚙️</span></div>
+<div id="hero-buddy">
+<div class="buddy" id="buddy" data-mood="ready">
+<div class="mascot" aria-hidden="true">
+<div class="mascot-portrait">
+<div class="mascot-art"></div><div class="mascot-art mascot-hand"></div>
+<i class="mascot-lid left"></i><i class="mascot-lid right"></i>
+</div>
+</div>
+<div><strong>น้องวงจร</strong><p id="buddy-message" role="status">สวัสดี! ลงชื่อแล้วมาประกอบวงจรด้วยกันนะ</p></div>
+</div>
+</div>
 </section>
 <section id="enrollment" class="panel">
 <h2>ลงชื่อเข้าห้องทดลอง</h2>
@@ -28,15 +38,6 @@
 <label for="stage-select">เลือกด่าน</label>
 <select id="stage-select"></select>
 <span id="assessment-score">ปฏิบัติ 0 / 3 ข้อ</span>
-</div>
-<div class="buddy" id="buddy" data-mood="ready">
-<div class="mascot" aria-hidden="true">
-<div class="mascot-portrait">
-<div class="mascot-art"></div><div class="mascot-art mascot-hand"></div>
-<i class="mascot-lid left"></i><i class="mascot-lid right"></i>
-</div>
-</div>
-<div><strong>น้องวงจร</strong><p id="buddy-message" role="status">สวัสดี! ลงชื่อแล้วมาประกอบวงจรด้วยกันนะ</p></div>
 </div>
 </div>
 <div id="activity" hidden>

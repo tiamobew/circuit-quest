@@ -414,3 +414,19 @@ footer p + p{margin-top:.2rem}
   .playing #stage-action{padding:.18rem .3rem}
   .playing .placement-legend span{padding:.04rem .28rem}
 }
+
+#hero-buddy{min-width:0}
+#hero-buddy .buddy{margin:0;color:#17334c}
+.brand{display:flex;align-items:center;gap:.35rem}
+.brand .logo{margin-right:0;flex-shrink:0}
+#brand-buddy:empty{display:none}
+#brand-buddy .buddy{margin:0;padding:.12rem .35rem;border-radius:9px}
+#brand-buddy .mascot{flex-basis:32px;width:32px}
+#brand-buddy .mascot-portrait{border-radius:7px}
+@media(max-width:560px){.hero{flex-wrap:wrap;gap:.55rem}#hero-buddy{margin-left:auto}}
+.hero{column-gap:clamp(1rem,3vw,2.5rem)}
+#hero-buddy .buddy{max-width:min(100%,430px);gap:.75rem;padding:.55rem .7rem}
+#hero-buddy .mascot{flex-basis:clamp(84px,10vw,116px)}
+#hero-buddy .buddy p{line-height:1.45}
+#brand-buddy .mascot{flex-basis:39px;width:39px}
+@media(max-width:560px){#hero-buddy .buddy{gap:.56rem;padding:.45rem .6rem}}

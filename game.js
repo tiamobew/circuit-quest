@@ -1036,6 +1036,7 @@ function startGame() {
     get('stage-picker').hidden = false;
     get('activity').hidden = false;
     document.body.classList.add('playing');
+    get('brand-buddy').append(get('buddy'));
     load(Math.min(passed, stageCount - 1));
     window.scrollTo(0,0);
     get('stage-select').focus({preventScroll:true});
@@ -1048,6 +1049,7 @@ function startGame() {
     get('activity').hidden = true;
     get('stage-picker').hidden = true;
     document.body.classList.remove('playing');
+    get('hero-buddy').append(get('buddy'));
     get('certificate').hidden = true;
     get('change-player').hidden = true;
     get('enrollment').hidden = false;
