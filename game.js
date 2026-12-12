@@ -1788,7 +1788,7 @@ function startGame() {
       return section;
     }));
     get('learning-report-complete').hidden = !complete;
-    get('report-exports').hidden = !complete;
+    get('report-preview-button').hidden = !complete;
     const dialog = get('learning-report');
     dialog.showModal();
     const next = jumpToPending && dialog.querySelector('.learning-activity button');
@@ -1844,6 +1844,26 @@ function startGame() {
   }
   get('learning-report-button').onclick = () => showLearningReport();
   get('return-learning-report').onclick = () => showLearningReport(true);
+  let reportZoom = 100;
+  function setReportZoom(zoom) {
+    reportZoom = zoom;
+    get('report-preview-image').style.setProperty('--report-zoom',zoom + '%');
+    get('report-zoom-value').textContent = zoom + '%';
+    get('report-zoom-out').disabled = zoom === 100;
+    get('report-zoom-in').disabled = zoom === 250;
+  }
+  get('report-preview-button').onclick = () => {
+    if (!learningReport().complete) return;
+    get('report-preview-image').src = drawLearningReport().toDataURL('image/png');
+    setReportZoom(100);
+    get('report-preview').showModal();
+    const viewport = get('report-preview-scroll');
+    viewport.scrollTop = 0;
+    viewport.scrollLeft = 0;
+  };
+  get('report-zoom-out').onclick = () => setReportZoom(Math.max(100,reportZoom - 25));
+  get('report-zoom-in').onclick = () => setReportZoom(Math.min(250,reportZoom + 25));
+  get('report-zoom-fit').onclick = () => setReportZoom(100);
   get('report-png').onclick = () => {
     const link = item('a','');
     link.download = 'ผลการเรียน-เมืองจิ๋วพลังไฟ.png';
