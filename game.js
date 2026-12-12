@@ -557,7 +557,7 @@ function startGame() {
       const correct = required && turnsToTarget(part, required.expected) === 0;
       const turns = required ? turnsToTarget(part || (previewKind && tile(previewKind, previewRotation)), required.expected) : guides[i];
       const action = correct ? '✓' : required && !required.expected ? 'ลบ' :
-        turns === 0 ? (required ? 'วาง' : '✓') : turns ? '↻ ' + 90 * turns + '°' : part ? '!' : '';
+        turns === 0 ? (required ? 'วาง' : '✓') : !turns && part ? '!' : '';
       const placement = (required ? ' จุด ' + required.number + ' ' + required.label : '') +
         (correct ? ' ถูกต้องแล้ว' : turns ? ' หมุนตามเข็มนาฬิกา ' + 90 * turns + ' องศา' :
           turns === 0 ? ' วางได้เลย' : '');
@@ -566,7 +566,7 @@ function startGame() {
         (active ? ' ทำงาน' : '') + placement);
       if (required || turns != null) {
         if (required) cell.dataset.fixedTarget = correct ? 'correct' : turns ? 'rotate' : part ? 'wrong' : 'pending';
-        if (!part && turns != null && !correct) cell.dataset.guide = turns === 0 ? 'ready' : 'rotate';
+        if (!part && turns === 0 && !correct) cell.dataset.guide = 'ready';
         if (required) {
           const badge = item('span', String(required.number));
           badge.className = 'placement-number';
@@ -1237,22 +1237,22 @@ function startGame() {
     get('save-certificate').disabled = !ready;
     get('certificate-status').textContent = ready ? '' : 'กำลังโหลดภาพประกอบ';
     drawCertificate(name,date,elapsed,ready);
-    get('certificate').hidden = false;
-    get('certificate').scrollIntoView({block:'center'});
+    const preview = get('certificate');
+    if (!preview.open) preview.showModal();
     if (!certificateMascot.getAttribute('src')) certificateMascot.src = 'nong-wong-chon.jpeg';
     if (!certificateLogo.getAttribute('src')) certificateLogo.src = 'certificate-logo.png';
     try {
       await Promise.all([certificateMascot.decode(),certificateLogo.decode()]);
-      if (player !== name || get('certificate').hidden) return;
+      if (player !== name || !get('certificate').open) return;
       drawCertificate(name,date,elapsed,true);
       get('save-certificate').disabled = false;
       get('certificate-status').textContent = '';
       await document.fonts?.ready;
-      if (player === name && !get('certificate').hidden) drawCertificate(name,date,elapsed,true);
+      if (player === name && get('certificate').open) drawCertificate(name,date,elapsed,true);
     } catch {
       certificateMascot.removeAttribute('src');
       certificateLogo.removeAttribute('src');
-      if (player === name && !get('certificate').hidden) {
+      if (player === name && get('certificate').open) {
         get('certificate-status').textContent = 'โหลดภาพประกอบไม่สำเร็จ กดรับใบประกาศอีกครั้งเพื่อลองใหม่';
       }
     }
@@ -1331,20 +1331,22 @@ function startGame() {
     get('stage-picker').hidden = true;
     document.body.classList.remove('playing');
     get('hero-buddy').append(get('buddy'));
-    get('certificate').hidden = true;
+    if (get('certificate').open) get('certificate').close();
     get('change-player').hidden = true;
     get('enrollment').hidden = false;
     nameInput.value = '';
     buddy('ready', 'สวัสดี! ลงชื่อแล้วมาประกอบวงจรด้วยกันนะ');
     nameInput.focus();
   };
-  document.querySelectorAll('[data-print]').forEach(button => {
-    button.onclick = () => {
-      document.body.dataset.print = button.dataset.print;
-      window.print();
-      delete document.body.dataset.print;
-    };
-  });
+  get('print-certificate').onclick = () => {
+    const output = get('certificate-print');
+    const ink = output.getContext('2d');
+    ink.clearRect(0,0,output.width,output.height);
+    ink.drawImage(certificate,0,0);
+    document.body.dataset.print = 'certificate';
+    window.print();
+  };
+  window.addEventListener('afterprint', () => delete document.body.dataset.print);
   setInterval(updateTimer, 250);
   const header = document.querySelector('.top');
   const footer = document.querySelector('footer');
