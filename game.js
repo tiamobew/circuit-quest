@@ -1763,6 +1763,8 @@ function startGame() {
     const next = jumpToPending && dialog.querySelector('.learning-activity button');
     if (next) {
       const row = next.closest('.learning-activity');
+      row.setAttribute('data-next-activity','');
+      row.setAttribute('aria-current','step');
       dialog.scrollTop += row.getBoundingClientRect().top - dialog.getBoundingClientRect().top - 12;
       next.focus({preventScroll:true});
     } else {

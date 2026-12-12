@@ -799,3 +799,13 @@ footer p + p{margin-top:.2rem}
   color:#13563e;background:#e6f5ed;border-color:#639980;font-weight:800
 }
 #return-learning-report:focus-visible{outline:3px solid #234c9a;outline-offset:2px}
+
+.learning-activity[data-next-activity]{
+  border:2px solid #bc780e;background:#fff2be;
+  box-shadow:inset 4px 0 #efae26
+}
+.learning-activity[data-next-activity] button{
+  min-height:48px;background:#ffcd50;color:#452500;
+  border:2px solid #9a5a0e;font-weight:900
+}
+.learning-activity[data-next-activity] button:focus-visible{outline:3px solid #194891;outline-offset:2px}
