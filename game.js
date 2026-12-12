@@ -370,7 +370,9 @@ function startGame() {
     const remaining = Math.round(100 * (stageCount - passed) / stageCount);
     const label = passed === stageCount ? 'ครบ ' + stageCount + '/' + stageCount + ' ด่าน' :
       passed ? 'ผ่านถึงด่าน ' + passed + '/' + stageCount : 'ผ่าน 0/' + stageCount + ' ด่าน';
-    get('progress').textContent = label + ' · เหลือ ' + remaining + '%';
+    get('progress').textContent = label + ' · ทำแล้ว ' + (100 - remaining) + '% · เหลือ ' + remaining + '%';
+    get('progress-meter').max = stageCount;
+    get('progress-meter').value = passed;
     get('progress').title = passed ? 'ด่านล่าสุดที่ผ่าน: ' + stages[passed - 1].title : '';
   }
   function renderNav() {
