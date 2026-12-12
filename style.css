@@ -508,3 +508,12 @@ footer p + p{margin-top:.2rem}
   .playing .mission #task{padding:.32rem .48rem}
   #answer-panel[data-question=open]{border-color:#a888e8}
 }
+
+.playing .mission #difficulty[data-level="ง่าย"]{background:#14754a}
+.playing .mission #difficulty[data-level="ปานกลาง"]{background:#ffac38;color:#412400}
+.playing .mission #difficulty[data-level="ยาก"]{background:#b5293c}
+@media(max-width:760px){
+  #answer-panel[data-question=open]{position:static;max-height:none;overflow:visible;margin:.35rem 0 .15rem;box-shadow:none}
+  #answer-panel[data-question=open] #quiz{padding:.45rem}
+  #answer-panel[data-question=open] #question{font-size:clamp(1.22rem,4.5vw,1.45rem)}
+}

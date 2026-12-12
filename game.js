@@ -830,6 +830,7 @@ function startGame() {
     observations = {};
     get('difficulty').textContent = assessment ? 'แบบทดสอบภาคปฏิบัติ · ข้อ ' + (stage.index + 1) :
       index < stageCount ? 'ด่านที่ ' + (index + 1) + ' · ' + stage.level : stage.level;
+    get('difficulty').dataset.level = stage.level || 'แบบทดสอบ';
     get('title').textContent = stage.title;
     for (const key of ['task','lesson','hint']) get(key).textContent = stage[key] || '';
     hideQuestion();
