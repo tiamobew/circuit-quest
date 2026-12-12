@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=27">
-<script src="game.js?v=27" defer></script>
+<link rel="stylesheet" href="style.css?v=28">
+<script src="game.js?v=28" defer></script>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ <div id="brand-buddy"></div></div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
@@ -62,11 +62,12 @@
 <figure id="reference" hidden><figcaption id="reference-title">ภาพวงจรโจทย์</figcaption><div id="reference-diagram" role="img"></div></figure>
 <div class="mission-details"><details id="lesson-panel"><summary>ความรู้ก่อนทดลอง</summary><p id="lesson"></p></details>
 <details id="hint-panel"><summary>ขอคำใบ้</summary><p id="hint"></p></details></div>
-<div id="answer-panel">
+<div id="answer-home"><div id="answer-panel">
 <button id="close-question" type="button" hidden>ดูกระดาน</button>
 <section id="quiz" aria-labelledby="question" hidden><h3 id="question"></h3><div id="options"></div></section>
 <p id="feedback" role="status"></p>
 <button id="next" class="primary" hidden>ไปด่านถัดไป</button>
+</div>
 </div>
 </section>
 <section class="panel lab">
@@ -102,5 +103,8 @@
 </section>
 <footer><p>วงจรในเกมเป็นการจำลองเพื่อการเรียนรู้ · <a href="https://www.niets.or.th/th/catalog/view/630">คลังข้อสอบ O-NET ของ สทศ.</a></p><p class="design-credit">ผู้ออกแบบระบบ ครูโสภิตรา จิตชู (<a href="mailto:Tiamobew@gmail.com">Tiamobew@gmail.com</a>)</p></footer>
 </main>
+<dialog id="question-dialog" aria-labelledby="question">
+<div class="question-banner">⚡ ต่อวงจรสำเร็จ!</div>
+</dialog>
 </body>
 </html>

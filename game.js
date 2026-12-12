@@ -403,24 +403,33 @@ function startGame() {
     window.scrollTo(0,0);
   };
   function hideQuestion() {
+    const dialog = get('question-dialog');
+    if (dialog.open) dialog.close();
+    get('answer-home').append(get('answer-panel'));
     get('quiz').hidden = true;
     get('show-question').hidden = true;
     get('close-question').hidden = true;
     get('answer-panel').removeAttribute('data-question');
   }
   function presentQuestion(open) {
-    get('answer-panel').dataset.question = open ? 'open' : 'closed';
+    const dialog = get('question-dialog');
+    const answers = get('answer-panel');
+    answers.dataset.question = open ? 'open' : 'closed';
     get('close-question').hidden = !open;
-    if (matchMedia('(max-width: 760px)').matches) {
-      (open ? get('close-question') : get('show-question')).focus({preventScroll:true});
+    if (open) {
+      dialog.append(answers);
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.close();
+      get('answer-home').append(answers);
+      get('show-question').focus({preventScroll:true});
     }
   }
   get('show-question').onclick = () => presentQuestion(true);
   get('close-question').onclick = () => presentQuestion(false);
-  window.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !get('close-question').hidden && matchMedia('(max-width: 760px)').matches) {
-      presentQuestion(false);
-    }
+  get('question-dialog').addEventListener('cancel', event => {
+    event.preventDefault();
+    presentQuestion(false);
   });
   function renderBoard(previewKind = rotationTarget === null ? selected : null, previewRotation = rotation) {
     const fixed = targets.size > 0;
@@ -1002,17 +1011,32 @@ function startGame() {
   };
   const certificate = get('certificate-art');
   const certificateMascot = new Image();
+  const certificateLogo = new Image();
   function drawCertificate(name, date, elapsed, mascotReady = false) {
     const ink = certificate.getContext('2d');
     const {width,height} = certificate;
     const navy = '#173554';
     const gold = '#c99a43';
     const paper = ink.createLinearGradient(0,0,width,height);
-    paper.addColorStop(0,'#fffdf5');
-    paper.addColorStop(.65,'#f5faf8');
-    paper.addColorStop(1,'#e1f1ee');
+    paper.addColorStop(0,'#ffffff');
+    paper.addColorStop(.65,'#f7fdff');
+    paper.addColorStop(1,'#e4f6ff');
     ink.fillStyle = paper;
     ink.fillRect(0,0,width,height);
+    for (const [fill,points] of [
+      ['#123e64',[[0,0],[460,0],[0,310]]],
+      ['#238bc0',[[80,0],[660,0],[330,72]]],
+      ['#72d8ed',[[365,0],[850,0],[650,59],[240,59]]],
+      ['#123e64',[[1800,1200],[1375,1200],[1800,921]]],
+      ['#238bc0',[[1710,1200],[1090,1200],[1465,1132]]],
+      ['#72d8ed',[[1450,1200],[940,1200],[1150,1140],[1600,1140]]]
+    ]) {
+      ink.fillStyle = fill;
+      ink.beginPath();
+      points.forEach(([x,y],index) => index ? ink.lineTo(x,y) : ink.moveTo(x,y));
+      ink.closePath();
+      ink.fill();
+    }
     ink.lineWidth = 5;
     ink.strokeStyle = navy;
     ink.strokeRect(35,35,width - 70,height - 70);
@@ -1032,6 +1056,9 @@ function startGame() {
       ink.restore();
     }
     if (mascotReady) {
+      const logoWidth = certificateLogo.naturalWidth;
+      const logoHeight = certificateLogo.naturalHeight;
+      ink.drawImage(certificateLogo,logoWidth * .12,logoHeight * .115,logoWidth * .72,logoHeight * .70,139,116,208,202);
       const x = 1400, y = 106, artWidth = 260, artHeight = 230;
       const imageWidth = certificateMascot.naturalWidth;
       const imageHeight = certificateMascot.naturalHeight;
@@ -1082,25 +1109,26 @@ function startGame() {
     line('ผ่านกิจกรรมต่อวงจรไฟฟ้าครบทั้ง ' + stageCount + ' ด่าน',778,44,750);
     line('วันที่ผ่านครบ ' + date,855,38,650);
     line('เวลาที่ใช้ ' + elapsed + ' นาที:วินาที',916,29,500);
-    line('ครูโสภิตรา จิตชู',1014,42,750);
-    line('ผู้ออกแบบระบบ',1070,27,500,'#216455');
+    line('ลงนาม นางโสภิตรา จิตชู',1014,42,750);
+    line('ผู้ออกแบบระบบ',1070,27,500,'#15567d');
     certificate.setAttribute('aria-label','ใบประกาศนักต่อวงจร มอบให้ ' + name + ' ผ่านครบ ' + stageCount +
-      ' ด่าน วันที่ ' + date + ' ผู้ออกแบบระบบ ครูโสภิตรา จิตชู' + (mascotReady ? ' พร้อมภาพน้องวงจร' : ''));
+      ' ด่าน วันที่ ' + date + ' ลงนาม นางโสภิตรา จิตชู' + (mascotReady ? ' พร้อมภาพน้องวงจร' : ''));
   }
   get('make-award').onclick = async () => {
     if (!player || passed !== stageCount) return;
     const name = player;
     const date = new Date(completedAt).toLocaleDateString('th-TH',{dateStyle:'long',timeZone:'Asia/Bangkok'});
     const elapsed = formatTime(completedAt - startedAt);
-    const ready = certificateMascot.complete && certificateMascot.naturalWidth > 0;
+    const ready = [certificateMascot,certificateLogo].every(image => image.complete && image.naturalWidth > 0);
     get('save-certificate').disabled = !ready;
-    get('certificate-status').textContent = ready ? '' : 'กำลังโหลดภาพน้องวงจร';
+    get('certificate-status').textContent = ready ? '' : 'กำลังโหลดภาพประกอบ';
     drawCertificate(name,date,elapsed,ready);
     get('certificate').hidden = false;
     get('certificate').scrollIntoView({block:'center'});
     if (!certificateMascot.getAttribute('src')) certificateMascot.src = 'nong-wong-chon.jpeg';
+    if (!certificateLogo.getAttribute('src')) certificateLogo.src = 'certificate-logo.png';
     try {
-      await certificateMascot.decode();
+      await Promise.all([certificateMascot.decode(),certificateLogo.decode()]);
       if (player !== name || get('certificate').hidden) return;
       drawCertificate(name,date,elapsed,true);
       get('save-certificate').disabled = false;
@@ -1109,8 +1137,9 @@ function startGame() {
       if (player === name && !get('certificate').hidden) drawCertificate(name,date,elapsed,true);
     } catch {
       certificateMascot.removeAttribute('src');
+      certificateLogo.removeAttribute('src');
       if (player === name && !get('certificate').hidden) {
-        get('certificate-status').textContent = 'โหลดภาพน้องวงจรไม่สำเร็จ กดรับใบประกาศอีกครั้งเพื่อลองใหม่';
+        get('certificate-status').textContent = 'โหลดภาพประกอบไม่สำเร็จ กดรับใบประกาศอีกครั้งเพื่อลองใหม่';
       }
     }
   };

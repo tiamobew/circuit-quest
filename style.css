@@ -517,3 +517,13 @@ footer p + p{margin-top:.2rem}
   #answer-panel[data-question=open] #quiz{padding:.45rem}
   #answer-panel[data-question=open] #question{font-size:clamp(1.22rem,4.5vw,1.45rem)}
 }
+
+#question-dialog{width:min(560px,calc(100% - 1rem));max-height:calc(100dvh - 1rem);padding:.7rem;border:2px solid #8662dc;border-radius:18px;color:var(--ink);background:#fff7e7;box-shadow:0 12px 40px #243b7060;overflow:auto}
+#question-dialog::backdrop{background:#142c56a6}
+.question-banner{padding:.46rem .65rem;border-radius:10px;background:linear-gradient(110deg,#5934a5,#174a9e);color:#fff;font-size:1.14rem;font-weight:850}
+#question-dialog #answer-panel[data-question=open]{position:static;margin:.4rem 0 0;max-height:none;overflow:visible;border:0;box-shadow:none;padding:0;background:none}
+#question-dialog #close-question:not([hidden]),#circuit-tools #show-question:not([hidden]){display:inline-block}
+#answer-home #answer-panel[data-question=closed]{display:none}
+#question-dialog #options button{text-align:left;border:1px solid #b9a4f0;background:#f2eaff;color:#2d195a}
+#question-dialog #options button[data-tone=right]{background:#d8fae5;color:#135539}
+#question-dialog #options button[data-tone=wrong]{background:#ffdee3;color:#822330}
