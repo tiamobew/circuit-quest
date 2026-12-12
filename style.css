@@ -472,3 +472,12 @@ footer p + p{margin-top:.2rem}
   .stage-progress{grid-column:1/-1;min-width:0}
   .stage-progress #progress{font-size:.7rem}
 }
+
+#progress-meter{--meter-fill:#c77b0a;accent-color:var(--meter-fill)}
+#progress-meter[data-band=middle]{--meter-fill:#2872cd}
+#progress-meter[data-band=advanced]{--meter-fill:#008392}
+#progress-meter[data-band=complete]{--meter-fill:#15784c}
+#progress-meter::-webkit-progress-value{background:var(--meter-fill)}
+#progress-meter::-moz-progress-bar{background:var(--meter-fill)}
+.stage-progress #award{display:flex;align-items:center;flex-wrap:wrap;gap:.24rem .48rem;margin:2px 0 0;font-size:.78rem;color:#135b3b}
+.stage-progress #award .primary{margin:0;padding:.15rem .48rem;min-height:29px;font-size:.76rem;background:#15784c;border-color:#15784c;box-shadow:0 2px #0c5936}

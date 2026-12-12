@@ -368,11 +368,15 @@ function startGame() {
   }
   function renderProgress() {
     const remaining = Math.round(100 * (stageCount - passed) / stageCount);
+    const percent = 100 - remaining;
     const label = passed === stageCount ? 'ครบ ' + stageCount + '/' + stageCount + ' ด่าน' :
       passed ? 'ผ่านถึงด่าน ' + passed + '/' + stageCount : 'ผ่าน 0/' + stageCount + ' ด่าน';
-    get('progress').textContent = label + ' · ทำแล้ว ' + (100 - remaining) + '% · เหลือ ' + remaining + '%';
+    get('progress').textContent = label + ' · ทำแล้ว ' + percent + '% · เหลือ ' + remaining + '%';
     get('progress-meter').max = stageCount;
     get('progress-meter').value = passed;
+    get('progress-meter').dataset.band = percent === 100 ? 'complete' :
+      percent >= 67 ? 'advanced' : percent >= 34 ? 'middle' : 'early';
+    get('award').hidden = passed !== stageCount;
     get('progress').title = passed ? 'ด่านล่าสุดที่ผ่าน: ' + stages[passed - 1].title : '';
   }
   function renderNav() {
@@ -393,7 +397,6 @@ function startGame() {
     get('stage-select').replaceChildren(practice,practical);
     get('stage-select').value = current;
     get('assessment-score').textContent = 'ปฏิบัติ ' + assessmentPassed.size + ' / ' + assessments.length + ' ข้อ';
-    get('award').hidden = passed < stageCount;
   }
   get('stage-select').onchange = event => {
     load(Number(event.target.value));
