@@ -658,3 +658,18 @@ footer p + p{margin-top:.2rem}
 #exam-summary-list summary:focus-visible{outline:3px solid #234c9a;outline-offset:2px}
 #exam-summary-list details p{margin:.35rem 0 0;font-size:.9rem;line-height:1.55}
 #exam-summary-list .exam-correct-answer{font-weight:850;color:#075537}
+
+.exam-solution-group{margin:.4rem 0}
+#exam-summary-list .exam-solution-legend{display:flex;flex-wrap:wrap;gap:.25rem .6rem;font-size:.8rem;font-weight:750}
+.exam-solution-legend span{padding:.1rem .3rem;border-radius:4px;background:#d8f5e5;color:#075b3b}
+.exam-solution-legend span+span{background:#ffebcc;color:#8d3707}
+.exam-solution{margin:.42rem 0;padding:.35rem .45rem;border:1px solid #aed0bb;border-radius:8px;background:#fff}
+.exam-solution figcaption{font-size:.82rem;font-weight:800;color:#214537}
+.exam-solution-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,265px);margin:.2rem auto}
+.exam-solution-cell{position:relative;aspect-ratio:1;min-width:0;color:#65747d}
+.exam-solution-cell.exam-live-segment,.exam-live-arms{color:#06764b}
+.exam-solution-cell.exam-live-segment .symbol g{stroke-width:3.5px}
+.exam-live-arms{position:absolute;inset:0;fill:none;stroke:currentColor;stroke-width:3.5;pointer-events:none}
+.exam-solution-cell.exam-circuit-break{color:#a6460a;background:#ffedd3;outline:2px dashed #b65316;outline-offset:-3px;border-radius:8px}
+.exam-circuit-break>.symbol>path{stroke:currentColor;stroke-width:2.7;fill:none;stroke-linecap:round}
+#exam-summary-list .exam-break-label{position:absolute;top:4px;right:4px;margin:0;padding:0 .26rem;border-radius:4px;background:#a6460a;color:#fff}

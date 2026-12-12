@@ -1111,12 +1111,81 @@ function startGame() {
   function examComplete() {
     return examPassed.size === examQuestions.length;
   }
+  function examSolutionDiagram(question, step, caption = step.label) {
+    const figure = item('figure','');
+    figure.className = 'exam-solution';
+    const diagram = item('div','');
+    diagram.className = 'exam-solution-grid';
+    diagram.setAttribute('aria-hidden','true');
+    const pattern = {...question.pattern,...step.change};
+    const board = Array.from({length:WIDTH * 3},(_, index) => pattern[index] || null);
+    const result = analyze(board,Boolean(step.open),WIDTH);
+    const source = board.findIndex(part => part?.kind === 'battery');
+    const connections = new Map();
+    for (const {cells} of result.paths) {
+      const route = [source,...cells,source];
+      for (let i = 0; i < route.length - 1; i++) {
+        const a = route[i], b = route[i + 1];
+        if (!connections.has(a)) connections.set(a,new Set());
+        if (!connections.has(b)) connections.set(b,new Set());
+        connections.get(a).add(b);
+        connections.get(b).add(a);
+      }
+    }
+    const edges = ['M24 24V0','M24 24H48','M24 24V48','M24 24H0'];
+    for (let row = 0; row < 3; row++) {
+      for (let column = 0; column < 4; column++) {
+        const index = row * WIDTH + column;
+        const part = board[index];
+        const cell = item('span','');
+        const missing = !part && Boolean(question.pattern[index]);
+        const interrupted = missing || part?.kind === 'wood' || (part?.kind === 'switch' && step.open);
+        const linked = connections.get(index);
+        cell.className = 'exam-solution-cell';
+        if (part) {
+          cell.innerHTML = symbol(part.kind,part.rotation,Boolean(step.open));
+          labelExamPart(cell,part.kind);
+          if (linked && part.kind === 'tee') {
+            const activeArms = edges.filter((_,direction) => linked.has(neighbor(index,direction,WIDTH,board.length)));
+            cell.insertAdjacentHTML('beforeend','<svg class="symbol exam-live-arms" viewBox="0 0 48 48"><path d="' +
+              activeArms.join(' ') + '"/></svg>');
+          } else if (linked) cell.classList.add('exam-live-segment');
+        }
+        if (interrupted) {
+          cell.classList.add('exam-circuit-break');
+          if (missing) cell.innerHTML = '<svg class="symbol" viewBox="0 0 48 48"><path d="M0 24H14 M34 24H48 M20 20L28 28 M28 20L20 28"/></svg>';
+          const mark = item('b','!');
+          mark.className = 'exam-break-label';
+          cell.append(mark);
+        }
+        diagram.append(cell);
+      }
+    }
+    figure.append(item('figcaption',caption),diagram);
+    return figure;
+  }
+  function examSolutionIllustration(question,index) {
+    const group = item('div','');
+    group.className = 'exam-solution-group';
+    const legend = item('p','');
+    legend.className = 'exam-solution-legend';
+    legend.append(item('span','เส้นเขียว · กระแสไหล'),item('span','! สีส้ม · จุดวงจรเปิด'));
+    group.append(legend);
+    if (index === 2) group.append(examSolutionDiagram(examQuestions[1],examQuestions[1].steps[1],'ข้อ 2 · มอเตอร์ยังหมุน'));
+    if (index === 5) group.append(examSolutionDiagram(question,question.steps[0],'A และ P ต่ออนุกรม'));
+    const step = index === 4 ? question.steps[1] : question.steps.at(-1);
+    const caption = ['สวิตช์ OFF · หลอด A และ C ยังสว่าง','สวิตช์ OFF · หลอด A และมอเตอร์ยังทำงาน',
+      'ข้อ 3 · มอเตอร์หยุด','ไม้ตัดแขนงหลอด A','ถอดหลอด A · กระแสหยุดทั้งวงจร',
+      'P ดวงเดียว · สว่างกว่า'][index];
+    group.append(examSolutionDiagram(question,step,caption));
+    return group;
+  }
   function showExamSummary(lastAnswer = '') {
     const explanation = get('exam-summary-answer');
     explanation.hidden = !lastAnswer;
     explanation.textContent = lastAnswer ? '✓ ตอบถูก · ' + lastAnswer : '';
     get('exam-summary-score').textContent = 'ผ่านครบ ' + examPassed.size + ' / ' + examQuestions.length + ' ข้อ';
-    get('exam-summary-list').replaceChildren(...examQuestions.map(question => {
+    get('exam-summary-list').replaceChildren(...examQuestions.map((question,index) => {
       const row = item('li','');
       const status = item('strong','✓ ผ่าน');
       const details = item('details','');
@@ -1124,7 +1193,7 @@ function startGame() {
       toggle.setAttribute('aria-label','ดูเฉลย ' + question.title);
       const answer = item('p','คำตอบที่ถูก · ' + String.fromCharCode(65 + question.key) + ' · ' + question.answers[question.key]);
       answer.className = 'exam-correct-answer';
-      details.append(toggle,answer,item('p',question.explain));
+      details.append(toggle,answer,examSolutionIllustration(question,index),item('p',question.explain));
       row.append(item('span',question.title),status,details);
       return row;
     }));
