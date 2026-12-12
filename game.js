@@ -364,6 +364,7 @@ function startGame() {
   let assessmentPassed = new Set();
   let examPassed = new Set();
   let trials = new Map();
+  let testPending = true;
   let passed = 0;
   let player = '', startedAt = 0, completedAt = 0, legacyPassed = 0, muted = false, audio;
   let matched = new Set();
@@ -499,6 +500,7 @@ function startGame() {
     presentQuestion(false);
   });
   function renderBoard(previewKind = rotationTarget === null ? selected : null, previewRotation = rotation) {
+    renderTestButton(currentStage());
     const fixed = targets.size > 0;
     const guides = fixed || currentStage().goal === 'match' ? [] : placementGuide(board, previewKind, previewRotation, columns);
     const guideCount = guides.filter(turns => turns !== null).length;
@@ -607,6 +609,18 @@ function startGame() {
   }
   function completedTargets() {
     return [...targets.values()].filter(({index, expected}) => turnsToTarget(board[index], expected) === 0).length;
+  }
+  function renderTestButton(stage) {
+    const original = (stage.goal === 'material' && !observations.insulator) ||
+      (stage.goal === 'repair' && !observations.short);
+    const trial = stage.goal === 'exam' ? findExamTrial(stage,board,columns,switchOpen) : -1;
+    const ready = stage.goal === 'exam' ? trial >= 0 && !trials.has(trial) && (trial === 0 || trials.has(0)) :
+      targets.size ? completedTargets() === targets.size :
+      board.some(part => part?.kind === 'battery') && board.some(part => part && LOADS.includes(part.kind));
+    const priority = original || (testPending && ready && Boolean(stage.goal));
+    const label = original ? 'ทดสอบวงจรเดิมก่อน' : 'ทดสอบวงจร';
+    get('run').toggleAttribute('data-priority',priority);
+    if (get('run-label').textContent !== label) get('run-label').textContent = label;
   }
   function renderTestInstruction(stage) {
     const text = stage.goal === 'match' ? 'จับคู่ครบ 8 ภาพเพื่อผ่านด่าน' :
@@ -876,6 +890,7 @@ function startGame() {
     event.stopImmediatePropagation();
   }, true);
   function invalidate() {
+    testPending = true;
     result = null;
     get('power').textContent = 'ยังไม่ทดสอบ';
     get('result').textContent = '';
@@ -1020,6 +1035,7 @@ function startGame() {
   };
   get('switch').onclick = () => {
     switchOpen = !switchOpen;
+    testPending = true;
     if (currentStage().goal === 'assessment') {
       get('feedback').textContent = '';
       get('feedback').removeAttribute('data-tone');
@@ -1074,6 +1090,7 @@ function startGame() {
       renderBoard();
       return;
     }
+    testPending = false;
     if (stage.goal === 'exam') {
       const trial = findExamTrial(stage, board, columns, switchOpen);
       if (trial < 0) {

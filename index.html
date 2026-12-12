@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=31">
-<script src="game.js?v=31" defer></script>
+<link rel="stylesheet" href="style.css?v=32">
+<script src="game.js?v=32" defer></script>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ <div id="brand-buddy"></div></div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
@@ -77,7 +77,7 @@
 <section class="panel lab">
 <div class="lab-heading"><div><h2 id="lab-title">โต๊ะประกอบวงจร</h2><p>ลากบล็อกไปวาง หรือเลือกบล็อกแล้วแตะช่อง</p></div><span id="power">ยังไม่ทดสอบ</span></div>
 <div class="tools" id="circuit-tools">
-<button id="run" class="primary"><span class="test-bolt" aria-hidden="true">⚡</span> ทดสอบวงจร</button>
+<button id="run" class="primary"><span class="test-bolt" aria-hidden="true">⚡</span><span id="run-label">ทดสอบวงจร</span></button>
 <button id="erase">ยางลบ</button><button id="switch" class="toggle" aria-pressed="true">ปิดวงจร · ON</button><button id="reset">คืนค่าเริ่มต้น</button>
 <button id="rotate" type="button">↻ หมุน 90°</button>
 <button id="show-question" type="button" hidden>คำถามของด่าน</button>

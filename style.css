@@ -573,3 +573,14 @@ footer p + p{margin-top:.2rem}
 #test-instruction{margin:.3rem 0;padding:.3rem .45rem;border-radius:6px;background:#ffe09a;color:#573200;font-size:.83rem;font-weight:800}
 
 #test-instruction{grid-column:1/-1}
+
+.playing #circuit-tools #run[data-priority]{
+  min-height:44px;padding:.36rem .8rem;gap:.4rem;font-size:.97rem;
+  color:#2e1904;background:linear-gradient(#ffe579,#ffb321);
+  border:2px solid #a45400;outline:2px solid #ffdc85;outline-offset:1px;
+  box-shadow:0 3px #9e5205
+}
+.playing #circuit-tools #run[data-priority]:focus-visible{outline:3px solid #124ca0}
+@media(max-width:640px){
+  .playing #circuit-tools #run[data-priority]{flex:1 0 100%;max-width:100%;white-space:normal}
+}
