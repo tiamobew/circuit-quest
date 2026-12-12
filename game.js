@@ -1123,12 +1123,12 @@ function startGame() {
       '<mask id="' + maskId + '"><rect width="192" height="144" fill="white"/>' + symbols.join('') +
       '</mask></defs><g mask="url(#' + maskId + ')">' + paths.join('') + '</g></svg>';
   }
-  function examSolutionDiagram(question, step, caption, maskId) {
+  function examSolutionDiagram(question, step, caption, maskId, onSwitch) {
     const figure = item('figure','');
     figure.className = 'exam-solution';
     const diagram = item('div','');
     diagram.className = 'exam-solution-grid';
-    diagram.setAttribute('aria-hidden','true');
+    if (!onSwitch) diagram.setAttribute('aria-hidden','true');
     const pattern = {...question.pattern,...step.change};
     const board = Array.from({length:WIDTH * 3},(_, index) => pattern[index] || null);
     const result = analyze(board,Boolean(step.open),WIDTH);
@@ -1149,7 +1149,8 @@ function startGame() {
       for (let column = 0; column < 4; column++) {
         const index = row * WIDTH + column;
         const part = board[index];
-        const cell = item('span','');
+        const switchControl = onSwitch && part?.kind === 'switch';
+        const cell = item(switchControl ? 'button' : 'span','');
         const missing = !part && Boolean(question.pattern[index]);
         const interrupted = missing || part?.kind === 'wood' || (part?.kind === 'switch' && step.open);
         const linked = connections.get(index);
@@ -1157,9 +1158,15 @@ function startGame() {
         if (part) {
           cell.innerHTML = symbol(part.kind,part.rotation,Boolean(step.open));
           labelExamPart(cell,part.kind);
+          if (onSwitch && part.kind.startsWith('bulb')) {
+            const lit = result.powered.has(index);
+            cell.toggleAttribute('data-lit-bulb',lit);
+            cell.setAttribute('role','img');
+            cell.setAttribute('aria-label',PARTS[part.kind][0] + (lit ? ' สว่าง' : ' ดับ'));
+          }
           if (linked && part.kind === 'tee') {
             const activeArms = edges.filter((_,direction) => linked.has(neighbor(index,direction,WIDTH,board.length)));
-            cell.insertAdjacentHTML('beforeend','<svg class="symbol exam-live-arms" viewBox="0 0 48 48"><path d="' +
+            cell.insertAdjacentHTML('beforeend','<svg class="symbol exam-live-arms" aria-hidden="true" viewBox="0 0 48 48"><path d="' +
               activeArms.join(' ') + '"/></svg>');
           } else if (linked) cell.classList.add('exam-live-segment');
         }
@@ -1170,12 +1177,46 @@ function startGame() {
           mark.className = 'exam-break-label';
           cell.append(mark);
         }
+        if (switchControl) {
+          cell.type = 'button';
+          cell.classList.add('exam-switch');
+          cell.setAttribute('aria-label','สวิตช์ไฟ');
+          cell.setAttribute('aria-pressed',String(!step.open));
+          cell.append(item('span',step.open ? 'OFF' : 'ON'));
+          cell.onclick = onSwitch;
+        }
         diagram.append(cell);
       }
     }
     if (routes.length) diagram.insertAdjacentHTML('beforeend',examSolutionFlow(board,routes,maskId));
     figure.append(item('figcaption',caption),diagram);
     return figure;
+  }
+  function interactiveExamDiagram(question, title, maskId) {
+    const panel = item('div','');
+    panel.className = 'exam-switch-demo';
+    const instruction = item('p','แตะสวิตช์ในผังเพื่อสลับ ON/OFF');
+    instruction.className = 'exam-switch-instruction';
+    const status = item('p','');
+    status.className = 'exam-switch-status';
+    status.setAttribute('role','status');
+    let open = true;
+    let figure;
+    function render(focusSwitch = false) {
+      const next = examSolutionDiagram(question,{open},title,maskId,() => {
+        open = !open;
+        render(true);
+      });
+      if (figure) figure.replaceWith(next);
+      else panel.append(next,status);
+      figure = next;
+      const bulbs = [...figure.querySelectorAll('[data-lit-bulb]')].map(cell => cell.getAttribute('aria-label'));
+      status.textContent = (open ? 'OFF' : 'ON') + ' · ' + bulbs.join(' · ');
+      if (focusSwitch) figure.querySelector('.exam-switch').focus({preventScroll:true});
+    }
+    panel.append(instruction);
+    render();
+    return panel;
   }
   function examSolutionIllustration(question,index) {
     const group = item('div','');
@@ -1184,12 +1225,15 @@ function startGame() {
     legend.className = 'exam-solution-legend';
     legend.append(item('span','เส้นเขียว · กระแสไหล'),item('span','! สีส้ม · จุดวงจรเปิด'));
     group.append(legend);
-    if (index === 2) group.append(examSolutionDiagram(examQuestions[1],examQuestions[1].steps[1],'ข้อ 2 · มอเตอร์ยังหมุน','exam-flow-compare-motor'));
+    if (index < 3) {
+      if (index === 2) group.append(interactiveExamDiagram(examQuestions[1],'ข้อ 2 · สวิตช์คนละแขนงกับมอเตอร์','exam-flow-compare-motor'));
+      group.append(interactiveExamDiagram(question,'ข้อ ' + (index + 1) + ' · ทดลองสวิตช์','exam-flow-' + index));
+      return group;
+    }
     if (index === 5) group.append(examSolutionDiagram(question,question.steps[0],'A และ P ต่ออนุกรม','exam-flow-compare-brightness'));
     const step = index === 4 ? question.steps[1] : question.steps.at(-1);
-    const caption = ['สวิตช์ OFF · หลอด A และ C ยังสว่าง','สวิตช์ OFF · หลอด A และมอเตอร์ยังทำงาน',
-      'ข้อ 3 · มอเตอร์หยุด','ไม้ตัดแขนงหลอด A','ถอดหลอด A · กระแสหยุดทั้งวงจร',
-      'P ดวงเดียว · สว่างกว่า'][index];
+    const caption = ['ไม้ตัดแขนงหลอด A','ถอดหลอด A · กระแสหยุดทั้งวงจร',
+      'P ดวงเดียว · สว่างกว่า'][index - 3];
     group.append(examSolutionDiagram(question,step,caption,'exam-flow-' + index));
     return group;
   }

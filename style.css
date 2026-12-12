@@ -682,3 +682,19 @@ footer p + p{margin-top:.2rem}
 }
 @keyframes exam-current-flow{to{stroke-dashoffset:-66}}
 @media(prefers-reduced-motion:reduce){.exam-solution-flow{display:none}}
+
+#exam-summary-list .exam-switch-instruction{font-weight:800;margin:.5rem 0 0}
+#exam-summary-list .exam-switch-status{padding:.25rem .4rem;background:#e4f6eb;color:#14503b;border-radius:6px;margin:0 0 .55rem}
+#exam-summary .exam-switch{
+  width:100%;min-height:0;padding:0;border:2px solid #187352;border-radius:8px;
+  background:#e1f7ec;color:#08704a;cursor:pointer
+}
+#exam-summary .exam-switch.exam-circuit-break{border-color:#9b490e;background:#ffedd3;color:#a6460a}
+#exam-summary .exam-switch:focus-visible{outline:3px solid #2352a6;outline-offset:2px}
+#exam-summary .exam-switch>span{
+  position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
+  font-size:clamp(.58rem,2.7vw,.75rem);line-height:1;padding:.12rem .28rem;border-radius:4px;
+  background:#0b6546;color:#fff;font-weight:900
+}
+#exam-summary .exam-switch.exam-circuit-break>span{background:#9b490e}
+.exam-solution-cell[data-lit-bulb] .symbol circle{fill:#ffe88c;fill-opacity:.35;filter:drop-shadow(0 0 3px #f0ac13)}
