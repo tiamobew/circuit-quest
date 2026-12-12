@@ -584,3 +584,17 @@ footer p + p{margin-top:.2rem}
 @media(max-width:640px){
   .playing #circuit-tools #run[data-priority]{flex:1 0 100%;max-width:100%;white-space:normal}
 }
+
+#board-edit-tip{
+  display:block;width:100%;margin:.35rem 0;padding:.35rem .65rem;
+  border:2px solid #b15a05;border-radius:8px;background:#ffe390;
+  color:#542600;text-align:left;font-size:.86rem;font-weight:850;min-height:38px
+}
+#board-edit-tip:focus-visible{outline:3px solid #124ca0}
+#board .cell[data-edit-target]{
+  outline:3px solid #ffdf62;outline-offset:-3px;
+  box-shadow:inset 0 0 0 5px #a75112
+}
+#board .cell[data-edit-target] .placement-marker{
+  background:#ffe390;color:#542600;font-weight:900
+}

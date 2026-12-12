@@ -500,7 +500,19 @@ function startGame() {
     presentQuestion(false);
   });
   function renderBoard(previewKind = rotationTarget === null ? selected : null, previewRotation = rotation) {
-    renderTestButton(currentStage());
+    const stage = currentStage();
+    renderTestButton(stage);
+    const editTarget = observedOriginal(stage) ? [...targets.values()].find(({index,expected}) =>
+      turnsToTarget(board[index],expected) !== 0) : undefined;
+    const editTip = get('board-edit-tip');
+    editTip.hidden = !editTarget;
+    if (editTarget) {
+      const row = Math.floor(editTarget.index / columns) + 1;
+      const column = editTarget.index % columns + 1;
+      const label = stage.goal === 'material' ? 'เปลี่ยนเป็นคลิปโลหะ' : 'ใช้ยางลบลบสายไฟทางลัด';
+      editTip.textContent = '👇 จุด ' + editTarget.number + ' · แถว ' + row + ' ช่อง ' + column + ' · ' + label;
+      editTip.onclick = () => focusBoardCell(editTarget.index);
+    }
     const fixed = targets.size > 0;
     const guides = fixed || currentStage().goal === 'match' ? [] : placementGuide(board, previewKind, previewRotation, columns);
     const guideCount = guides.filter(turns => turns !== null).length;
@@ -562,7 +574,9 @@ function startGame() {
       const required = targets.get(i);
       const correct = required && turnsToTarget(part, required.expected) === 0;
       const turns = required ? turnsToTarget(part || (previewKind && tile(previewKind, previewRotation)), required.expected) : guides[i];
-      const action = correct ? '✓' : required && !required.expected ? 'ลบ' :
+      const isEditTarget = editTarget?.index === i;
+      if (isEditTarget) cell.setAttribute('data-edit-target','');
+      const action = isEditTarget ? (stage.goal === 'material' ? 'เปลี่ยน' : 'ลบ') : correct ? '✓' : required && !required.expected ? 'ลบ' :
         turns === 0 ? (required ? 'วาง' : '✓') : !turns && part ? '!' : '';
       const placement = (required ? ' จุด ' + required.number + ' ' + required.label : '') +
         (correct ? ' ถูกต้องแล้ว' : turns ? ' หมุนตามเข็มนาฬิกา ' + 90 * turns + ' องศา' :
@@ -610,6 +624,14 @@ function startGame() {
   function completedTargets() {
     return [...targets.values()].filter(({index, expected}) => turnsToTarget(board[index], expected) === 0).length;
   }
+  function observedOriginal(stage) {
+    return (stage.goal === 'material' && observations.insulator) || (stage.goal === 'repair' && observations.short);
+  }
+  function focusBoardCell(index) {
+    const cell = get('board').children[index];
+    cell.scrollIntoView({block:'nearest',inline:'nearest'});
+    cell.focus({preventScroll:true});
+  }
   function renderTestButton(stage) {
     const original = (stage.goal === 'material' && !observations.insulator) ||
       (stage.goal === 'repair' && !observations.short);
@@ -618,7 +640,8 @@ function startGame() {
       targets.size ? completedTargets() === targets.size :
       board.some(part => part?.kind === 'battery') && board.some(part => part && LOADS.includes(part.kind));
     const priority = original || (testPending && ready && Boolean(stage.goal));
-    const label = original ? 'ทดสอบวงจรเดิมก่อน' : 'ทดสอบวงจร';
+    const label = original ? 'ทดสอบวงจรเดิมก่อน' :
+      testPending && ready && observedOriginal(stage) ? 'ทดสอบอีกครั้ง' : 'ทดสอบวงจร';
     get('run').toggleAttribute('data-priority',priority);
     if (get('run-label').textContent !== label) get('run-label').textContent = label;
   }
@@ -646,11 +669,7 @@ function startGame() {
       const button = item('button','จุด ' + target.number + ' · ' + target.label);
       button.type = 'button';
       button.dataset.target = target.index;
-      button.onclick = () => {
-        const cell = get('board').children[target.index];
-        cell.scrollIntoView({block:'center',inline:'nearest'});
-        cell.focus({preventScroll:true});
-      };
+      button.onclick = () => focusBoardCell(target.index);
       return button;
     }));
   }
