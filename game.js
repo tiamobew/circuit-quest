@@ -1446,20 +1446,26 @@ function startGame() {
       };
       actions.append(reset,notice);
       details.append(toggle,answer,actions,illustration,item('p',question.explain));
-      if (index < examQuestions.length - 1) {
-        const next = item('button','ดูเฉลยข้อถัดไป');
-        next.type = 'button';
-        next.className = 'exam-next-solution';
-        next.onclick = () => {
-          const following = row.nextElementSibling.querySelector('details');
-          following.open = true;
-          const figure = following.querySelector('.exam-solution');
+      const navigation = item('div','');
+      navigation.className = 'exam-solution-navigation';
+      for (const [offset,label,sibling] of [
+        [-1,'ดูเฉลยข้อก่อนหน้า','previousElementSibling'],
+        [1,'ดูเฉลยข้อถัดไป','nextElementSibling']
+      ]) {
+        if (index + offset < 0 || index + offset >= examQuestions.length) continue;
+        const button = item('button',label);
+        button.type = 'button';
+        button.onclick = () => {
+          const destination = row[sibling].querySelector('details');
+          destination.open = true;
+          const figure = destination.querySelector('.exam-solution');
           figure.tabIndex = -1;
           figure.focus({preventScroll:true});
           revealExamDiagram(figure);
         };
-        details.append(next);
+        navigation.append(button);
       }
+      details.append(navigation);
       row.append(item('span',question.title),status,details);
       return row;
     }));
