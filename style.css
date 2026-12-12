@@ -741,3 +741,6 @@ footer p + p{margin-top:.2rem}
   background:#fff8e7;color:#65410c;border-color:#af7a30;font-size:.87rem
 }
 #exam-summary .exam-reset-diagram:focus-visible{outline:3px solid #2352a6;outline-offset:2px}
+
+.exam-reset-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.28rem .5rem}
+.exam-reset-notice{color:#0b6040;font-size:.85rem;font-weight:850}

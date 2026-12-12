@@ -1411,12 +1411,38 @@ function startGame() {
       reset.type = 'button';
       reset.className = 'exam-reset-diagram';
       reset.setAttribute('aria-label','คืนค่าเริ่มต้น ข้อ ' + (index + 1));
+      const actions = item('div','');
+      actions.className = 'exam-reset-actions';
+      const notice = item('span','');
+      notice.className = 'exam-reset-notice';
+      notice.setAttribute('role','status');
+      let noticeTimer;
       reset.onclick = () => {
         const original = examSolutionIllustration(question,index);
         illustration.replaceWith(original);
         illustration = original;
+        notice.textContent = 'คืนค่าแล้ว';
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => { notice.textContent = ''; },1800);
+
+        if (window.matchMedia('(max-width: 760px)').matches) {
+          requestAnimationFrame(() => {
+            const figure = original.querySelector('.exam-solution');
+            if (!figure || !details.open || !original.isConnected) return;
+            const dialog = get('exam-summary');
+            const frame = dialog.getBoundingClientRect();
+            const circuit = figure.getBoundingClientRect();
+            const controls = actions.getBoundingClientRect();
+            const top = frame.top + 8;
+            const bottom = top + dialog.clientHeight - 16;
+            const first = circuit.bottom - controls.top <= bottom - top ? controls.top : circuit.top;
+            if (first < top) dialog.scrollTop += first - top;
+            else if (circuit.bottom > bottom) dialog.scrollTop += circuit.bottom - bottom;
+          });
+        }
       };
-      details.append(toggle,answer,reset,illustration,item('p',question.explain));
+      actions.append(reset,notice);
+      details.append(toggle,answer,actions,illustration,item('p',question.explain));
       row.append(item('span',question.title),status,details);
       return row;
     }));
