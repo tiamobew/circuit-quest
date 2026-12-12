@@ -598,3 +598,13 @@ footer p + p{margin-top:.2rem}
 #board .cell[data-edit-target] .placement-marker{
   background:#ffe390;color:#542600;font-weight:900
 }
+
+.playing #palette .device-block[data-next-tool],
+.playing #circuit-tools #erase[data-next-tool]{
+  background:linear-gradient(#fff3bd,#ffd466);
+  border:2px solid #9b4d00;color:#4e2700;
+  box-shadow:inset 0 0 0 2px #fff3bd,0 2px #9b4d00
+}
+.playing #palette .device-block[data-next-tool]:focus-visible,
+.playing #circuit-tools #erase[data-next-tool]:focus-visible{outline:3px solid #124ca0}
+#board .cell[data-edit-target]{scroll-margin-block:calc(var(--game-header,48px) + 8px) 10px}

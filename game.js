@@ -504,6 +504,9 @@ function startGame() {
     renderTestButton(stage);
     const editTarget = observedOriginal(stage) ? [...targets.values()].find(({index,expected}) =>
       turnsToTarget(board[index],expected) !== 0) : undefined;
+    get('palette').querySelector('[data-kind="metal"]')?.toggleAttribute('data-next-tool',
+      Boolean(editTarget && stage.goal === 'material'));
+    get('erase').toggleAttribute('data-next-tool',Boolean(editTarget && stage.goal === 'repair'));
     const editTip = get('board-edit-tip');
     editTip.hidden = !editTarget;
     if (editTarget) {
@@ -1078,6 +1081,7 @@ function startGame() {
   };
   function runCircuit(grade = true) {
     const stage = currentStage();
+    const alreadyObserved = observedOriginal(stage);
     result = analyze(board, switchOpen, columns);
     const {paths, powered, shorted, sources} = result;
     const contains = (path, kind) => path.cells.some(i => board[i].kind === kind);
@@ -1154,6 +1158,13 @@ function startGame() {
     renderTestInstruction(stage);
     get('result').textContent = message;
     renderBoard();
+    if (!alreadyObserved && observedOriginal(stage) && window.matchMedia('(max-width: 760px)').matches) {
+      requestAnimationFrame(() => {
+        if (stage !== currentStage()) return;
+        if (stage.goal === 'material') get('palette').scrollLeft = 0;
+        get('board').querySelector('[data-edit-target]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+      });
+    }
   }
   get('run').onclick = () => runCircuit();
   function checkAnswer(answer, button) {
