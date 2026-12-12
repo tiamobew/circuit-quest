@@ -614,3 +614,13 @@ footer p + p{margin-top:.2rem}
   background:#b9ffdf;color:#0e472e;font-size:clamp(.78rem,2.5vw,1.1rem);padding:.05em .22em
 }
 #circuit-tools #run{scroll-margin-block:calc(var(--game-header,48px) + 8px) 12px}
+
+#repair-success{
+  display:flex;align-items:center;justify-content:space-between;gap:.35rem .55rem;
+  flex-wrap:wrap;padding:.3rem .5rem;margin:.25rem 0;border:1px solid #449c75;
+  border-radius:8px;background:#dcf9eb;color:#075537;font-size:.9rem
+}
+#repair-success #show-question{
+  display:inline-block;min-height:44px;margin:0;padding:.35rem .7rem;border-radius:7px;
+  color:#fff;background:#146c49;border:1px solid #0a5135;font-weight:850
+}

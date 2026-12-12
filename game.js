@@ -476,6 +476,8 @@ function startGame() {
     get('answer-home').append(get('answer-panel'));
     get('quiz').hidden = true;
     get('show-question').hidden = true;
+    get('repair-success').hidden = true;
+    get('circuit-tools').append(get('show-question'));
     get('close-question').hidden = true;
     get('answer-panel').removeAttribute('data-question');
   }
@@ -932,7 +934,7 @@ function startGame() {
     result = null;
     get('power').textContent = 'ยังไม่ทดสอบ';
     get('result').textContent = '';
-    if (current >= passed) {
+    if (current >= passed || ['material','repair'].includes(currentStage().goal)) {
       hideQuestion();
       get('feedback').textContent = '';
       get('feedback').removeAttribute('data-tone');
@@ -1036,7 +1038,7 @@ function startGame() {
   }
   get('add-columns').onclick = () => expandBoard(Math.min(MAX_COLUMNS, columns + 2), rows);
   get('add-row').onclick = () => expandBoard(columns, Math.min(MAX_ROWS, rows + 1));
-  function showQuiz(stage) {
+  function showQuiz(stage, openImmediately = true) {
     get('question').textContent = stage.q;
     get('options').replaceChildren(...stage.answers.map((answer, i) => {
       const button = item('button', String.fromCharCode(65 + i) + ' · ' + answer);
@@ -1044,10 +1046,18 @@ function startGame() {
       return button;
     }));
     get('quiz').hidden = false;
-    get('show-question').hidden = false;
+    const button = get('show-question');
+    button.textContent = openImmediately ? 'คำถามของด่าน' : 'ตอบคำถาม';
+    button.hidden = false;
     get('feedback').textContent = '';
     get('feedback').removeAttribute('data-tone');
-    presentQuestion(true);
+    if (openImmediately) presentQuestion(true);
+    else {
+      const success = get('repair-success');
+      get('answer-panel').dataset.question = 'closed';
+      success.append(button);
+      success.hidden = false;
+    }
   }
   get('rotate').onclick = () => {
     if (rotationTarget !== null) {
@@ -1163,8 +1173,11 @@ function startGame() {
     } else if (current < stageCount && finished && meetsGoal(stage.goal, board, result, switchOpen, observations)) {
       message += ' ภารกิจสำเร็จ ตอบคำถามเพื่อผ่านด่าน';
       if (stage.goal === 'fan' && switchOpen) message = 'พัดลมหยุดเมื่อเปิดสวิตช์ ทดสอบครบทั้งสองสถานะแล้ว ตอบคำถามเพื่อผ่านด่าน';
-      showQuiz(stage);
-      buddy('happy', 'ทำวงจรสำเร็จแล้ว! เลือกคำตอบของด่านได้เลย');
+      const repaired = observedOriginal(stage);
+      if (repaired) message = 'หลอดไฟสว่างแล้ว วงจรปิดและมีกระแสไฟฟ้าไหลผ่านหลอด';
+      showQuiz(stage,!repaired);
+      buddy('happy', repaired ? 'หลอดไฟสว่างแล้ว! กดตอบคำถามเมื่อพร้อมนะ' :
+        'ทำวงจรสำเร็จแล้ว! เลือกคำตอบของด่านได้เลย');
     } else if (current < stageCount) {
       hideQuestion();
       if (finished && stage.goal === 'material' && !observations.insulator) message = 'ใช้พลาสติกแล้วกดทดสอบก่อน จากนั้นจึงเปลี่ยนเป็นคลิปโลหะ';
@@ -1176,6 +1189,12 @@ function startGame() {
     renderTestInstruction(stage);
     get('result').textContent = message;
     renderBoard();
+    if (!get('repair-success').hidden && window.matchMedia('(max-width: 760px)').matches) {
+      requestAnimationFrame(() => {
+        if (stage !== currentStage() || get('repair-success').hidden) return;
+        get('board').querySelector('.active[data-part="bulb"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+      });
+    }
     if (!alreadyObserved && observedOriginal(stage) && window.matchMedia('(max-width: 760px)').matches) {
       requestAnimationFrame(() => {
         if (stage !== currentStage()) return;
