@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=62">
-<script src="game.js?v=62" defer></script>
+<link rel="stylesheet" href="style.css?v=63">
+<script src="game.js?v=63" defer></script>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ <div id="brand-buddy"></div></div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
@@ -68,16 +68,6 @@
 <section id="experiment" hidden><h3>ผลการทดลอง</h3><ul id="experiment-log" aria-live="polite"></ul></section>
 <div class="mission-details"><details id="lesson-panel"><summary>ความรู้ก่อนทดลอง</summary><p id="lesson"></p></details>
 <details id="hint-panel"><summary>ขอคำใบ้</summary><p id="hint"></p></details></div>
-<div id="answer-home"><div id="answer-panel">
-<button id="close-question" type="button" hidden>ดูกระดาน</button>
-<section id="quiz" aria-labelledby="question" hidden><h3 id="question"></h3><div id="options"></div></section>
-<p id="feedback" role="status"></p>
-<div id="stage-result-actions">
-<button id="next" class="primary" hidden>ไปด่านถัดไป</button>
-<button id="return-learning-report" type="button">กลับไปหน้าผลการเรียน</button>
-</div>
-</div>
-</div>
 </section>
 <section class="panel lab">
 <div class="lab-heading"><div><h2 id="lab-title">โต๊ะประกอบวงจร</h2><p>ลากบล็อกไปวาง หรือเลือกบล็อกแล้วแตะช่อง</p></div><span id="power">ยังไม่ทดสอบ</span></div>
@@ -85,7 +75,7 @@
 <button id="run" class="primary"><span class="test-bolt" aria-hidden="true">⚡</span><span id="run-label">ทดสอบวงจร</span></button>
 <button id="erase">ยางลบ</button><button id="switch" class="toggle" aria-pressed="true">ปิดวงจร · ON</button><button id="reset">คืนค่าเริ่มต้น</button>
 <button id="rotate" type="button">↻ หมุน 90°</button>
-<button id="show-question" type="button" hidden>ตอบคำถาม</button>
+<button id="show-question" type="button" aria-controls="quiz" aria-expanded="false" hidden>ตอบคำถาม</button>
 </div>
 <div id="palette" aria-label="แผ่นสัญลักษณ์"></div>
 <div id="matches" hidden aria-label="ภาพอุปกรณ์ไฟฟ้า"></div>
@@ -98,9 +88,19 @@
 <button id="add-row" type="button">เพิ่ม 1 แถว</button>
 <p>กระดานย่อช่องอัตโนมัติให้เห็นครบทุกคอลัมน์</p>
 </div>
-<div id="board-scroll"><div id="board" aria-label="กระดานวงจร 8 คอลัมน์ 6 แถว"></div></div>
+<div id="board-scroll"><div id="board" tabindex="-1" aria-label="กระดานวงจร 8 คอลัมน์ 6 แถว"></div></div>
 </div>
 <p id="result" role="status"></p>
+<div id="answer-home"><div id="answer-panel">
+<button id="back-to-board" type="button" hidden>ดูกระดาน</button>
+<section id="quiz" aria-labelledby="question" hidden><h3 id="question" tabindex="-1"></h3><div id="options"></div></section>
+<p id="feedback" role="status"></p>
+<div id="stage-result-actions">
+<button id="next" class="primary" hidden>ไปด่านถัดไป</button>
+<button id="return-learning-report" type="button">กลับไปหน้าผลการเรียน</button>
+</div>
+</div>
+</div>
 </section>
 </div>
 </div>
@@ -117,9 +117,6 @@
 </main>
 <canvas id="certificate-print" width="1800" height="1200" aria-hidden="true"></canvas>
 <canvas id="learning-report-print" width="1000" height="1414" aria-hidden="true"></canvas>
-<dialog id="question-dialog" aria-labelledby="question">
-<div class="question-banner">⚡ ต่อวงจรสำเร็จ!</div>
-</dialog>
 <dialog id="exam-summary" aria-labelledby="exam-summary-title">
 <p id="exam-summary-answer" hidden></p>
 <h2 id="exam-summary-title">สรุปผลตะลุยข้อสอบ</h2>

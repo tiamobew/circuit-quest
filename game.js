@@ -510,38 +510,32 @@ function startGame() {
     window.scrollTo(0,0);
   };
   function hideQuestion() {
-    const dialog = get('question-dialog');
-    if (dialog.open) dialog.close();
-    get('answer-home').append(get('answer-panel'));
     get('quiz').hidden = true;
     get('show-question').hidden = true;
+    get('show-question').setAttribute('aria-expanded','false');
     get('circuit-success').hidden = true;
     get('next').hidden = true;
     get('next').removeAttribute('data-stage-next');
     get('circuit-tools').append(get('show-question'));
-    get('close-question').hidden = true;
+    get('back-to-board').hidden = true;
     get('answer-panel').removeAttribute('data-question');
   }
   function presentQuestion(open) {
-    const dialog = get('question-dialog');
-    const answers = get('answer-panel');
-    answers.dataset.question = open ? 'open' : 'closed';
-    get('close-question').hidden = !open;
+    get('answer-panel').dataset.question = open ? 'open' : 'closed';
+    get('show-question').setAttribute('aria-expanded',String(open));
+    get('back-to-board').hidden = !open;
     if (open) {
-      dialog.append(answers);
-      if (!dialog.open) dialog.showModal();
-    } else {
-      dialog.close();
-      get('answer-home').append(answers);
-      get('show-question').focus({preventScroll:true});
+      const question = get('question');
+      question.focus({preventScroll:true});
+      question.scrollIntoView({block:'nearest',inline:'nearest'});
     }
   }
   get('show-question').onclick = () => presentQuestion(true);
-  get('close-question').onclick = () => presentQuestion(false);
-  get('question-dialog').addEventListener('cancel', event => {
-    event.preventDefault();
-    presentQuestion(false);
-  });
+  get('back-to-board').onclick = () => {
+    const board = get('board');
+    board.focus({preventScroll:true});
+    board.scrollIntoView({block:'nearest',inline:'nearest'});
+  };
   function renderBoard(previewKind = rotationTarget === null ? selected : null, previewRotation = rotation) {
     const stage = currentStage();
     renderTestButton(stage);
@@ -1101,7 +1095,7 @@ function startGame() {
     get('next').removeAttribute('data-stage-next');
     get('next').hidden = true;
     const success = get('circuit-success');
-    get('answer-panel').dataset.question = 'closed';
+    presentQuestion(false);
     get('circuit-success-label').textContent = '✓ ' + label;
     success.append(button);
     success.hidden = false;

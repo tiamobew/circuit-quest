@@ -356,7 +356,6 @@ footer p + p{margin-top:.2rem}
   .playing .lab:has(.circuit-palette){grid-template-columns:clamp(210px,18vw,300px) minmax(0,1fr);gap:.3rem .58rem}
   .playing #palette.circuit-palette{grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:.15rem}
 }
-@media(min-width:761px){#show-question,#close-question{display:none}}
 @media(max-width:760px){
   .playing .top{padding:.24rem var(--page-gutter);gap:.2rem .45rem}
   .playing .session{gap:.25rem}
@@ -385,10 +384,6 @@ footer p + p{margin-top:.2rem}
   .playing .match-card .match-visual{height:50px;min-width:0}
   .playing .match-slot{min-height:33px;font-size:.64rem;padding:.08rem}
   .playing .match-number{font-size:.67rem}
-  #answer-panel[data-question=open]{position:fixed;z-index:16;left:var(--page-gutter);right:var(--page-gutter);bottom:max(.55rem,env(safe-area-inset-bottom));max-height:72dvh;overflow:auto;border:1px solid #d1a444;border-radius:14px;background:#fffdf4;padding:.56rem;box-shadow:0 5px 26px #17334c66}
-  #answer-panel[data-question=closed] > :not([hidden]){display:none}
-  #answer-panel[data-question=open] #quiz{margin-top:.28rem}
-  #close-question{font-size:.79rem;padding:.2rem .5rem}
 }
 
 @media(max-width:760px){
@@ -506,27 +501,14 @@ footer p + p{margin-top:.2rem}
 @media(max-width:760px){
   .playing .mission #difficulty{margin-bottom:.2rem}
   .playing .mission #task{padding:.32rem .48rem}
-  #answer-panel[data-question=open]{border-color:#a888e8}
 }
 
 .playing .mission #difficulty[data-level="ง่าย"]{background:#14754a}
 .playing .mission #difficulty[data-level="ปานกลาง"]{background:#ffac38;color:#412400}
 .playing .mission #difficulty[data-level="ยาก"]{background:#b5293c}
 @media(max-width:760px){
-  #answer-panel[data-question=open]{position:static;max-height:none;overflow:visible;margin:.35rem 0 .15rem;box-shadow:none}
-  #answer-panel[data-question=open] #quiz{padding:.45rem}
-  #answer-panel[data-question=open] #question{font-size:clamp(1.22rem,4.5vw,1.45rem)}
 }
 
-#question-dialog{width:min(560px,calc(100% - 1rem));max-height:calc(100dvh - 1rem);padding:.7rem;border:2px solid #8662dc;border-radius:18px;color:var(--ink);background:#fff7e7;box-shadow:0 12px 40px #243b7060;overflow:auto}
-#question-dialog::backdrop{background:#142c56a6}
-.question-banner{padding:.46rem .65rem;border-radius:10px;background:linear-gradient(110deg,#5934a5,#174a9e);color:#fff;font-size:1.14rem;font-weight:850}
-#question-dialog #answer-panel[data-question=open]{position:static;margin:.4rem 0 0;max-height:none;overflow:visible;border:0;box-shadow:none;padding:0;background:none}
-#question-dialog #close-question:not([hidden]),#circuit-tools #show-question:not([hidden]){display:inline-block}
-#answer-home #answer-panel[data-question=closed]{display:none}
-#question-dialog #options button{text-align:left;border:1px solid #b9a4f0;background:#f2eaff;color:#2d195a}
-#question-dialog #options button[data-tone=right]{background:#d8fae5;color:#135539}
-#question-dialog #options button[data-tone=wrong]{background:#ffdee3;color:#822330}
 [data-part=bulbA]{--tile-top:#ffce50;--tile-bottom:#bd7516;--tile-edge:#864a0f}
 [data-part=bulbB]{--tile-top:#54adf2;--tile-bottom:#2161ae;--tile-edge:#164776}
 [data-part=bulbC]{--tile-top:#bb84ef;--tile-bottom:#743ead;--tile-edge:#502578}
@@ -871,3 +853,13 @@ footer p + p{margin-top:.2rem}
 #report-share-status:empty{display:none}
 
 #circuit-success{scroll-margin-block:calc(var(--game-header,48px) + 8px) 10px}
+
+#answer-home{grid-column:1/-1;min-width:0}
+#answer-panel[data-question=closed]{display:none}
+#answer-panel[data-question=open]{margin:.45rem 0 .15rem;padding:.5rem .65rem;border:1px solid #ae98e9;border-radius:12px;background:#fbf7ff}
+#back-to-board{min-height:44px;margin:0 0 .35rem;padding:.25rem .55rem;font-size:.82rem}
+#quiz #options button{text-align:left;border:1px solid #b9a4f0;background:#f2eaff;color:#2d195a}
+#quiz #options button[data-tone=right]{background:#d8fae5;color:#135539}
+#quiz #options button[data-tone=wrong]{background:#ffdee3;color:#822330}
+#quiz #question,#board{scroll-margin-block:calc(var(--game-header,48px) + 8px) 10px}
+#stage-result-actions{scroll-margin-block:calc(var(--game-header,48px) + 8px) 12px}
