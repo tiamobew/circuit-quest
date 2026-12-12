@@ -1123,12 +1123,12 @@ function startGame() {
       '<mask id="' + maskId + '"><rect width="192" height="144" fill="white"/>' + symbols.join('') +
       '</mask></defs><g mask="url(#' + maskId + ')">' + paths.join('') + '</g></svg>';
   }
-  function examSolutionDiagram(question, step, caption, maskId, onSwitch) {
+  function examSolutionDiagram(question, step, caption, {maskId, onSwitch, onBulb} = {}) {
     const figure = item('figure','');
     figure.className = 'exam-solution';
     const diagram = item('div','');
     diagram.className = 'exam-solution-grid';
-    if (!onSwitch) diagram.setAttribute('aria-hidden','true');
+    if (!onSwitch && !onBulb) diagram.setAttribute('aria-hidden','true');
     const pattern = {...question.pattern,...step.change};
     const board = Array.from({length:WIDTH * 3},(_, index) => pattern[index] || null);
     const result = analyze(board,Boolean(step.open),WIDTH);
@@ -1150,18 +1150,20 @@ function startGame() {
         const index = row * WIDTH + column;
         const part = board[index];
         const switchControl = onSwitch && part?.kind === 'switch';
-        const cell = item(switchControl ? 'button' : 'span','');
-        const missing = !part && Boolean(question.pattern[index]);
+        const original = question.pattern[index];
+        const bulbControl = onBulb && original?.kind.startsWith('bulb');
+        const cell = item(switchControl || bulbControl ? 'button' : 'span','');
+        const missing = !part && Boolean(original);
         const interrupted = missing || part?.kind === 'wood' || (part?.kind === 'switch' && step.open);
         const linked = connections.get(index);
         cell.className = 'exam-solution-cell';
         if (part) {
           cell.innerHTML = symbol(part.kind,part.rotation,Boolean(step.open));
           labelExamPart(cell,part.kind);
-          if (onSwitch && part.kind.startsWith('bulb')) {
+          if ((onSwitch || onBulb) && part.kind.startsWith('bulb')) {
             const lit = result.powered.has(index);
             cell.toggleAttribute('data-lit-bulb',lit);
-            cell.setAttribute('role','img');
+            if (!bulbControl) cell.setAttribute('role','img');
             cell.setAttribute('aria-label',PARTS[part.kind][0] + (lit ? ' สว่าง' : ' ดับ'));
           }
           if (linked && part.kind === 'tee') {
@@ -1185,6 +1187,17 @@ function startGame() {
           cell.append(item('span',step.open ? 'OFF' : 'ON'));
           cell.onclick = onSwitch;
         }
+        if (bulbControl) {
+          const name = PARTS[original.kind][0];
+          cell.type = 'button';
+          cell.classList.add('exam-bulb-toggle');
+          cell.dataset.bulbIndex = index;
+          cell.disabled = !missing && Boolean(step.change);
+          cell.setAttribute('aria-label',missing ? 'ใส่' + name + ' คืน' : 'ถอด' + name +
+            (result.powered.has(index) ? ' · สว่าง' : ' · ดับ'));
+          if (missing) labelExamPart(cell,original.kind);
+          cell.onclick = () => onBulb(index);
+        }
         diagram.append(cell);
       }
     }
@@ -1203,16 +1216,47 @@ function startGame() {
     let open = true;
     let figure;
     function render(focusSwitch = false) {
-      const next = examSolutionDiagram(question,{open},title,maskId,() => {
+      const next = examSolutionDiagram(question,{open},title,{maskId,onSwitch:() => {
         open = !open;
         render(true);
-      });
+      }});
       if (figure) figure.replaceWith(next);
       else panel.append(next,status);
       figure = next;
       const bulbs = [...figure.querySelectorAll('[data-lit-bulb]')].map(cell => cell.getAttribute('aria-label'));
       status.textContent = (open ? 'OFF' : 'ON') + ' · ' + bulbs.join(' · ');
       if (focusSwitch) figure.querySelector('.exam-switch').focus({preventScroll:true});
+    }
+    panel.append(instruction);
+    render();
+    return panel;
+  }
+  function interactiveBulbDiagram(question) {
+    const panel = item('div','');
+    panel.className = 'exam-bulb-demo';
+    const instruction = item('p','แตะหลอด A–D เพื่อถอดทีละดวง แตะช่องเดิมเพื่อใส่คืน');
+    instruction.className = 'exam-switch-instruction';
+    const status = item('p','');
+    status.className = 'exam-switch-status';
+    status.setAttribute('role','status');
+    let removed = null;
+    let figure;
+    function render(focusIndex) {
+      const step = removed === null ? {} : {change:{[removed]:null}};
+      const next = examSolutionDiagram(question,step,'ถอดหลอดจากสายร่วม',{maskId:'exam-flow-remove-bulb',onBulb:index => {
+        removed = removed === index ? null : index;
+        render(index);
+      }});
+      if (figure) figure.replaceWith(next);
+      else panel.append(next,status);
+      figure = next;
+      const bulbs = [...figure.querySelectorAll('.exam-bulb-toggle')].map(cell => {
+        const index = Number(cell.dataset.bulbIndex);
+        const label = PARTS[question.pattern[index].kind][0];
+        return label + (index === removed ? ' ถอดออก' : cell.hasAttribute('data-lit-bulb') ? ' สว่าง' : ' ดับ');
+      });
+      status.textContent = bulbs.join(' · ');
+      if (focusIndex !== undefined) figure.querySelector('[data-bulb-index="' + focusIndex + '"]').focus({preventScroll:true});
     }
     panel.append(instruction);
     render();
@@ -1230,11 +1274,13 @@ function startGame() {
       group.append(interactiveExamDiagram(question,'ข้อ ' + (index + 1) + ' · ทดลองสวิตช์','exam-flow-' + index));
       return group;
     }
-    if (index === 5) group.append(examSolutionDiagram(question,question.steps[0],'A และ P ต่ออนุกรม','exam-flow-compare-brightness'));
-    const step = index === 4 ? question.steps[1] : question.steps.at(-1);
-    const caption = ['ไม้ตัดแขนงหลอด A','ถอดหลอด A · กระแสหยุดทั้งวงจร',
-      'P ดวงเดียว · สว่างกว่า'][index - 3];
-    group.append(examSolutionDiagram(question,step,caption,'exam-flow-' + index));
+    if (index === 4) {
+      group.append(interactiveBulbDiagram(question));
+      return group;
+    }
+    if (index === 5) group.append(examSolutionDiagram(question,question.steps[0],'A และ P ต่ออนุกรม',{maskId:'exam-flow-compare-brightness'}));
+    const caption = index === 3 ? 'ไม้ตัดแขนงหลอด A' : 'P ดวงเดียว · สว่างกว่า';
+    group.append(examSolutionDiagram(question,question.steps.at(-1),caption,{maskId:'exam-flow-' + index}));
     return group;
   }
   function showExamSummary(lastAnswer = '') {

@@ -698,3 +698,12 @@ footer p + p{margin-top:.2rem}
 }
 #exam-summary .exam-switch.exam-circuit-break>span{background:#9b490e}
 .exam-solution-cell[data-lit-bulb] .symbol circle{fill:#ffe88c;fill-opacity:.35;filter:drop-shadow(0 0 3px #f0ac13)}
+
+#exam-summary .exam-bulb-toggle{
+  width:100%;min-height:0;padding:0;border:1px solid #709789;border-radius:7px;
+  background:#ebf6f0;color:#58676f;cursor:pointer
+}
+#exam-summary .exam-bulb-toggle[data-lit-bulb]{color:#08704a;background:#e6f7dd}
+#exam-summary .exam-bulb-toggle.exam-circuit-break{background:#ffedd3;color:#a6460a;border-color:#a6460a}
+#exam-summary .exam-bulb-toggle:disabled{opacity:1;cursor:default}
+#exam-summary .exam-bulb-toggle:focus-visible{outline:3px solid #2352a6;outline-offset:2px;z-index:1}
