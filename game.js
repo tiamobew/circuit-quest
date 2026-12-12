@@ -576,6 +576,7 @@ function startGame() {
       }
       const required = targets.get(i);
       const correct = required && turnsToTarget(part, required.expected) === 0;
+      if (correct && observedOriginal(stage)) cell.setAttribute('data-repair-complete','');
       const turns = required ? turnsToTarget(part || (previewKind && tile(previewKind, previewRotation)), required.expected) : guides[i];
       const isEditTarget = editTarget?.index === i;
       if (isEditTarget) cell.setAttribute('data-edit-target','');
@@ -635,6 +636,19 @@ function startGame() {
     cell.scrollIntoView({block:'nearest',inline:'nearest'});
     cell.focus({preventScroll:true});
   }
+  function repairReady(stage) {
+    return observedOriginal(stage) && targets.size > 0 && completedTargets() === targets.size;
+  }
+  function revealRetest(wasReady) {
+    const stage = currentStage();
+    if (wasReady || !repairReady(stage) || !window.matchMedia('(max-width: 760px)').matches) return;
+    const editedBoard = board;
+    requestAnimationFrame(() => {
+      if (board === editedBoard && testPending && repairReady(stage)) {
+        get('run').scrollIntoView({block:'nearest',inline:'nearest'});
+      }
+    });
+  }
   function renderTestButton(stage) {
     const original = (stage.goal === 'material' && !observations.insulator) ||
       (stage.goal === 'repair' && !observations.short);
@@ -644,7 +658,7 @@ function startGame() {
       board.some(part => part?.kind === 'battery') && board.some(part => part && LOADS.includes(part.kind));
     const priority = original || (testPending && ready && Boolean(stage.goal));
     const label = original ? 'ทดสอบวงจรเดิมก่อน' :
-      testPending && ready && observedOriginal(stage) ? 'ทดสอบอีกครั้ง' : 'ทดสอบวงจร';
+      testPending && repairReady(stage) ? 'ทดสอบอีกครั้ง' : 'ทดสอบวงจร';
     get('run').toggleAttribute('data-priority',priority);
     if (get('run-label').textContent !== label) get('run-label').textContent = label;
   }
@@ -723,6 +737,7 @@ function startGame() {
     }));
   }
   function place(index) {
+    const wasReady = repairReady(currentStage());
     rotationTarget = null;
     placementArmed = false;
     board[index] = selected ? tile(selected, rotation) : null;
@@ -732,6 +747,7 @@ function startGame() {
     }
     invalidate();
     get('board').children[index].focus({preventScroll:true});
+    revealRetest(wasReady);
   }
   function selectCell(index) {
     const part = board[index];
@@ -1035,6 +1051,7 @@ function startGame() {
   }
   get('rotate').onclick = () => {
     if (rotationTarget !== null) {
+      const wasReady = repairReady(currentStage());
       const part = board[rotationTarget];
       board[rotationTarget] = tile(part.kind,(part.rotation + 1) % 4);
       if (currentStage().goal === 'fan') {
@@ -1042,6 +1059,7 @@ function startGame() {
         renderTestInstruction(currentStage());
       }
       invalidate();
+      revealRetest(wasReady);
     } else {
       rotation = (rotation + 1) % 4;
       renderTools();

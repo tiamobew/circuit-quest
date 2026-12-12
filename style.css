@@ -608,3 +608,9 @@ footer p + p{margin-top:.2rem}
 .playing #palette .device-block[data-next-tool]:focus-visible,
 .playing #circuit-tools #erase[data-next-tool]:focus-visible{outline:3px solid #124ca0}
 #board .cell[data-edit-target]{scroll-margin-block:calc(var(--game-header,48px) + 8px) 10px}
+
+#board .cell[data-repair-complete]{outline:3px solid #81ffd4;outline-offset:-3px}
+#board .cell[data-repair-complete] .placement-marker{
+  background:#b9ffdf;color:#0e472e;font-size:clamp(.78rem,2.5vw,1.1rem);padding:.05em .22em
+}
+#circuit-tools #run{scroll-margin-block:calc(var(--game-header,48px) + 8px) 12px}
