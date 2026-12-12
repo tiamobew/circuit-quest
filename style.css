@@ -648,3 +648,13 @@ footer p + p{margin-top:.2rem}
 #exam-summary form{margin:.65rem 0 0}
 #exam-summary button{width:100%;min-height:44px;background:#116b45;color:white;border-color:#08472c;font-weight:800}
 @media(max-width:640px){#open-exam-summary{grid-column:1/-1;justify-self:start}}
+
+#exam-summary-list details{margin:.28rem 0 .16rem;color:#173d33}
+#exam-summary-list summary{
+  display:list-item;width:fit-content;max-width:100%;min-height:44px;padding:.58rem .7rem .53rem 1.2rem;
+  border:1px solid #619e83;border-radius:8px;background:#e0f4e8;color:#10553c;
+  cursor:pointer;font-weight:800
+}
+#exam-summary-list summary:focus-visible{outline:3px solid #234c9a;outline-offset:2px}
+#exam-summary-list details p{margin:.35rem 0 0;font-size:.9rem;line-height:1.55}
+#exam-summary-list .exam-correct-answer{font-weight:850;color:#075537}

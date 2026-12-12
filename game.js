@@ -1119,7 +1119,13 @@ function startGame() {
     get('exam-summary-list').replaceChildren(...examQuestions.map(question => {
       const row = item('li','');
       const status = item('strong','✓ ผ่าน');
-      row.append(item('span',question.title),status);
+      const details = item('details','');
+      const toggle = item('summary','ดูเฉลย');
+      toggle.setAttribute('aria-label','ดูเฉลย ' + question.title);
+      const answer = item('p','คำตอบที่ถูก · ' + String.fromCharCode(65 + question.key) + ' · ' + question.answers[question.key]);
+      answer.className = 'exam-correct-answer';
+      details.append(toggle,answer,item('p',question.explain));
+      row.append(item('span',question.title),status,details);
       return row;
     }));
     get('exam-summary').showModal();
