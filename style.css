@@ -615,12 +615,12 @@ footer p + p{margin-top:.2rem}
 }
 #circuit-tools #run{scroll-margin-block:calc(var(--game-header,48px) + 8px) 12px}
 
-#repair-success{
+#circuit-success{
   display:flex;align-items:center;justify-content:space-between;gap:.35rem .55rem;
   flex-wrap:wrap;padding:.3rem .5rem;margin:.25rem 0;border:1px solid #449c75;
   border-radius:8px;background:#dcf9eb;color:#075537;font-size:.9rem
 }
-#repair-success #show-question{
+#circuit-success #show-question{
   display:inline-block;min-height:44px;margin:0;padding:.35rem .7rem;border-radius:7px;
   color:#fff;background:#146c49;border:1px solid #0a5135;font-weight:850
 }
@@ -869,3 +869,5 @@ footer p + p{margin-top:.2rem}
 #report-exports #report-share{background:#075e3c;border-color:#063d29}
 #report-share-status{flex-shrink:0;margin:0;color:#244e40;font-size:.83rem;font-weight:700}
 #report-share-status:empty{display:none}
+
+#circuit-success{scroll-margin-block:calc(var(--game-header,48px) + 8px) 10px}

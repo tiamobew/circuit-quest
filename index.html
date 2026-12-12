@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=61">
-<script src="game.js?v=61" defer></script>
+<link rel="stylesheet" href="style.css?v=62">
+<script src="game.js?v=62" defer></script>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ <div id="brand-buddy"></div></div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
@@ -85,13 +85,13 @@
 <button id="run" class="primary"><span class="test-bolt" aria-hidden="true">⚡</span><span id="run-label">ทดสอบวงจร</span></button>
 <button id="erase">ยางลบ</button><button id="switch" class="toggle" aria-pressed="true">ปิดวงจร · ON</button><button id="reset">คืนค่าเริ่มต้น</button>
 <button id="rotate" type="button">↻ หมุน 90°</button>
-<button id="show-question" type="button" hidden>คำถามของด่าน</button>
+<button id="show-question" type="button" hidden>ตอบคำถาม</button>
 </div>
 <div id="palette" aria-label="แผ่นสัญลักษณ์"></div>
 <div id="matches" hidden aria-label="ภาพอุปกรณ์ไฟฟ้า"></div>
 <div id="board-area">
 <button id="board-edit-tip" type="button" hidden></button>
-<div id="repair-success" hidden><strong role="status">✓ แก้ไขสำเร็จ</strong></div>
+<div id="circuit-success" hidden><strong id="circuit-success-label" role="status"></strong></div>
 <div id="board-size" hidden>
 <strong id="board-dimensions" role="status"></strong>
 <button id="add-columns" type="button">เพิ่ม 2 คอลัมน์</button>

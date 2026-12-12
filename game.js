@@ -515,7 +515,7 @@ function startGame() {
     get('answer-home').append(get('answer-panel'));
     get('quiz').hidden = true;
     get('show-question').hidden = true;
-    get('repair-success').hidden = true;
+    get('circuit-success').hidden = true;
     get('next').hidden = true;
     get('next').removeAttribute('data-stage-next');
     get('circuit-tools').append(get('show-question'));
@@ -1086,7 +1086,7 @@ function startGame() {
   }
   get('add-columns').onclick = () => expandBoard(Math.min(MAX_COLUMNS, columns + 2), rows);
   get('add-row').onclick = () => expandBoard(columns, Math.min(MAX_ROWS, rows + 1));
-  function showQuiz(stage, openImmediately = true) {
+  function prepareQuiz(stage,label = 'ต่อวงจรสำเร็จ') {
     get('question').textContent = stage.q;
     get('options').replaceChildren(...stage.answers.map((answer, i) => {
       const button = item('button', String.fromCharCode(65 + i) + ' · ' + answer);
@@ -1095,19 +1095,16 @@ function startGame() {
     }));
     get('quiz').hidden = false;
     const button = get('show-question');
-    button.textContent = openImmediately ? 'คำถามของด่าน' : 'ตอบคำถาม';
     button.hidden = false;
     get('feedback').textContent = '';
     get('feedback').removeAttribute('data-tone');
     get('next').removeAttribute('data-stage-next');
     get('next').hidden = true;
-    if (openImmediately) presentQuestion(true);
-    else {
-      const success = get('repair-success');
-      get('answer-panel').dataset.question = 'closed';
-      success.append(button);
-      success.hidden = false;
-    }
+    const success = get('circuit-success');
+    get('answer-panel').dataset.question = 'closed';
+    get('circuit-success-label').textContent = '✓ ' + label;
+    success.append(button);
+    success.hidden = false;
   }
   get('rotate').onclick = () => {
     if (rotationTarget !== null) {
@@ -1585,7 +1582,7 @@ function startGame() {
         renderTrialLog(stage);
         if (trials.size === stage.steps.length) {
           message = 'ทดลองครบแล้ว ตอบคำถามจากผลที่สังเกตได้';
-          showQuiz(stage);
+          prepareQuiz(stage,'ทดลองครบแล้ว');
         } else message = 'บันทึกผลแล้ว ลองเงื่อนไขถัดไปในรายการ';
       }
     } else if (stage.goal === 'assessment') {
@@ -1598,14 +1595,14 @@ function startGame() {
       answerSound(correct);
       if (correct) {
         message = 'ต่อวงจรถูกต้องแล้ว ตอบคำถามเพื่อรับคะแนน';
-        showQuiz(stage);
+        prepareQuiz(stage);
       }
     } else if (current < stageCount && finished && meetsGoal(stage.goal, board, result, switchOpen, observations)) {
       message += ' ภารกิจสำเร็จ ตอบคำถามเพื่อผ่านด่าน';
       if (stage.goal === 'fan' && switchOpen) message = 'พัดลมหยุดเมื่อเปิดสวิตช์ ทดสอบครบทั้งสองสถานะแล้ว ตอบคำถามเพื่อผ่านด่าน';
       const repaired = observedOriginal(stage);
       if (repaired) message = 'หลอดไฟสว่างแล้ว วงจรปิดและมีกระแสไฟฟ้าไหลผ่านหลอด';
-      showQuiz(stage,!repaired);
+      prepareQuiz(stage,repaired ? 'แก้ไขสำเร็จ' : 'ต่อวงจรสำเร็จ');
       buddy('happy', repaired ? 'หลอดไฟสว่างแล้ว! กดตอบคำถามเมื่อพร้อมนะ' :
         'ทำวงจรสำเร็จแล้ว! เลือกคำตอบของด่านได้เลย');
     } else if (current < stageCount) {
@@ -1619,10 +1616,10 @@ function startGame() {
     renderTestInstruction(stage);
     get('result').textContent = message;
     renderBoard();
-    if (!get('repair-success').hidden && window.matchMedia('(max-width: 760px)').matches) {
+    if (!get('circuit-success').hidden && window.matchMedia('(max-width: 760px)').matches) {
       requestAnimationFrame(() => {
-        if (stage !== currentStage() || get('repair-success').hidden) return;
-        get('board').querySelector('.active[data-part="bulb"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+        const success = get('circuit-success');
+        if (stage === currentStage() && !success.hidden) success.scrollIntoView({block:'nearest',inline:'nearest'});
       });
     }
     if (!alreadyObserved && observedOriginal(stage) && window.matchMedia('(max-width: 760px)').matches) {
