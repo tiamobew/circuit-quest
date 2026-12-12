@@ -477,6 +477,7 @@ function startGame() {
     get('quiz').hidden = true;
     get('show-question').hidden = true;
     get('repair-success').hidden = true;
+    get('next').removeAttribute('data-repair-next');
     get('circuit-tools').append(get('show-question'));
     get('close-question').hidden = true;
     get('answer-panel').removeAttribute('data-question');
@@ -1051,6 +1052,8 @@ function startGame() {
     button.hidden = false;
     get('feedback').textContent = '';
     get('feedback').removeAttribute('data-tone');
+    get('next').removeAttribute('data-repair-next');
+    if (!openImmediately) get('next').hidden = true;
     if (openImmediately) presentQuestion(true);
     else {
       const success = get('repair-success');
@@ -1207,12 +1210,15 @@ function startGame() {
   function checkAnswer(answer, button) {
     const stage = currentStage();
     const correct = answer === stage.key;
+    const repaired = observedOriginal(stage);
+    const feedback = get('feedback');
     answerSound(correct);
-    if (answer !== stage.key) {
+    if (!correct) {
       button.dataset.tone = 'wrong';
-      get('feedback').dataset.tone = 'wrong';
-      get('feedback').textContent = 'ยังไม่ผ่าน · เฉลย: ' + stage.answers[stage.key] + ' — ' + stage.explain;
-      buddy('think', 'ลองดูเฉลยแล้วเลือกอีกครั้งนะ');
+      feedback.dataset.tone = 'wrong';
+      feedback.textContent = repaired ? 'ยังไม่ถูก ลองตอบใหม่ได้เลย' :
+        'ยังไม่ผ่าน · เฉลย: ' + stage.answers[stage.key] + ' — ' + stage.explain;
+      buddy('think', repaired ? 'ลองนึกถึงผลที่เห็นตอนทดสอบวงจร แล้วเลือกอีกครั้งนะ' : 'ลองดูเฉลยแล้วเลือกอีกครั้งนะ');
       return;
     }
     if (stage.goal === 'exam') {
@@ -1227,11 +1233,21 @@ function startGame() {
     }
     [...get('options').children].forEach(option => { option.disabled = true; });
     button.dataset.tone = 'right';
-    get('feedback').dataset.tone = 'right';
-    get('feedback').textContent = (stage.goal === 'exam' ? 'ตอบถูก! ' : 'ผ่านด่านแล้ว! ') + stage.explain;
+    feedback.dataset.tone = 'right';
+    if (repaired) {
+      const badge = item('strong','✓ ผ่านด่านแล้ว');
+      badge.className = 'repair-pass-badge';
+      feedback.replaceChildren(badge,document.createTextNode(stage.explain));
+    } else feedback.textContent = (stage.goal === 'exam' ? 'ตอบถูก! ' : 'ผ่านด่านแล้ว! ') + stage.explain;
     buddy('happy', passed === stageCount ? 'เก่งมาก! ผ่านครบทุกด่านแล้ว' : 'ติ๊ง! ผ่านด่านแล้ว ไปต่อกันเลย');
-    get('next').hidden = stage.goal === 'exam' && stage.index === examQuestions.length - 1;
+    const next = get('next');
+    next.hidden = stage.goal === 'exam' && stage.index === examQuestions.length - 1;
     renderNav();
+    if (repaired) {
+      next.setAttribute('data-repair-next','');
+      next.focus({preventScroll:true});
+      next.scrollIntoView({block:'nearest'});
+    }
   }
   get('next').onclick = () => {
     if (current === stageCount - 1 || (current === 0 && passed === stageCount)) {
