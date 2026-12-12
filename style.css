@@ -625,13 +625,13 @@ footer p + p{margin-top:.2rem}
   color:#fff;background:#146c49;border:1px solid #0a5135;font-weight:850
 }
 
-#question-dialog #feedback:has(.repair-pass-badge){
+#feedback:has(.stage-pass-badge){
   display:grid;gap:.35rem;padding:.55rem .65rem;border:1px solid #60a881;
   border-radius:9px;background:#e1f8eb;color:#104b32
 }
-.repair-pass-badge{font-size:1.18rem;font-weight:900;line-height:1.35}
-#question-dialog #next[data-repair-next]{
+.stage-pass-badge{font-size:1.18rem;font-weight:900;line-height:1.35}
+#next[data-stage-next]{
   display:block;width:100%;min-height:46px;margin-top:.45rem;
   background:#116b45;border-color:#08472c;color:#fff;font-size:1rem;font-weight:850
 }
-#question-dialog #next[data-repair-next]:focus-visible{outline:3px solid #234c9a;outline-offset:2px}
+#next[data-stage-next]:focus-visible{outline:3px solid #234c9a;outline-offset:2px}

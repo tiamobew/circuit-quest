@@ -477,7 +477,8 @@ function startGame() {
     get('quiz').hidden = true;
     get('show-question').hidden = true;
     get('repair-success').hidden = true;
-    get('next').removeAttribute('data-repair-next');
+    get('next').hidden = true;
+    get('next').removeAttribute('data-stage-next');
     get('circuit-tools').append(get('show-question'));
     get('close-question').hidden = true;
     get('answer-panel').removeAttribute('data-question');
@@ -856,7 +857,7 @@ function startGame() {
     answerSound(right);
     get('feedback').dataset.tone = right ? 'right' : 'wrong';
     if (!right) {
-      get('feedback').textContent = 'ยังไม่ตรงกับภาพ ' + label + ' ลองเปลี่ยนแผ่นนะ';
+      get('feedback').textContent = 'ยังไม่ตรงกับภาพ ' + label + ' ลองเลือกแผ่นใหม่ได้เลย';
       buddy('think','ลองดูรูปร่างของสัญลักษณ์ หรือเปิดคำใบ้ได้เลย');
       return;
     }
@@ -874,10 +875,8 @@ function startGame() {
         save();
         updateTimer();
       }
-      get('feedback').textContent = 'ผ่านด่านแล้ว! จับคู่ถูกครบทั้ง ' + matches.length + ' ภาพ';
-      get('next').hidden = false;
+      showStagePassed('จับคู่ถูกครบทั้ง ' + matches.length + ' ภาพ');
       renderNav();
-      get('next').focus();
     } else get('palette').querySelector('button:not(:disabled)').focus({preventScroll:true});
   }
   const palette = get('palette');
@@ -935,7 +934,7 @@ function startGame() {
     result = null;
     get('power').textContent = 'ยังไม่ทดสอบ';
     get('result').textContent = '';
-    if (current >= passed || ['material','repair'].includes(currentStage().goal)) {
+    if (current >= passed || !get('quiz').hidden || get('next').hasAttribute('data-stage-next')) {
       hideQuestion();
       get('feedback').textContent = '';
       get('feedback').removeAttribute('data-tone');
@@ -1002,8 +1001,9 @@ function startGame() {
     hideQuestion();
     get('feedback').textContent = index < passed ? 'ผ่านด่านนี้แล้ว เล่นซ้ำได้' : '';
     get('feedback').removeAttribute('data-tone');
-    get('next').hidden = index >= passed;
-    get('next').textContent = exam ? 'ไปข้อถัดไป' : index === stageCount - 1 ? 'ไปสร้างใบประกาศ' : 'ไปด่านถัดไป';
+    get('next').hidden = true;
+    get('next').textContent = assessment && stage.index === assessments.length - 1 ? 'ไปตะลุยข้อสอบ' :
+      exam || assessment ? 'ไปข้อถัดไป' : index === stageCount - 1 ? 'ไปรับใบประกาศ' : 'ไปด่านถัดไป';
     invalidate();
     if (matching) {
       renderMatches();
@@ -1052,8 +1052,8 @@ function startGame() {
     button.hidden = false;
     get('feedback').textContent = '';
     get('feedback').removeAttribute('data-tone');
-    get('next').removeAttribute('data-repair-next');
-    if (!openImmediately) get('next').hidden = true;
+    get('next').removeAttribute('data-stage-next');
+    get('next').hidden = true;
     if (openImmediately) presentQuestion(true);
     else {
       const success = get('repair-success');
@@ -1090,6 +1090,8 @@ function startGame() {
     switchOpen = !switchOpen;
     testPending = true;
     if (currentStage().goal === 'assessment') {
+      get('next').hidden = true;
+      get('next').removeAttribute('data-stage-next');
       get('feedback').textContent = '';
       get('feedback').removeAttribute('data-tone');
     }
@@ -1163,6 +1165,8 @@ function startGame() {
         } else message = 'บันทึกผลแล้ว ลองเงื่อนไขถัดไปในรายการ';
       }
     } else if (stage.goal === 'assessment') {
+      get('next').hidden = true;
+      get('next').removeAttribute('data-stage-next');
       const correct = finished && matchesAssessment(stage.type, board, result, columns);
       get('feedback').dataset.tone = correct ? 'right' : 'wrong';
       get('feedback').textContent = correct ? 'ผ่านข้อนี้แล้ว! ' + stage.explanation :
@@ -1170,6 +1174,7 @@ function startGame() {
       answerSound(correct);
       if (correct) {
         assessmentPassed.add(stage.index);
+        showStagePassed(stage.explanation,'ผ่านข้อนี้แล้ว');
         save();
         renderNav();
       }
@@ -1207,18 +1212,30 @@ function startGame() {
     }
   }
   get('run').onclick = () => runCircuit();
+  function showStagePassed(explanation, label = 'ผ่านด่านแล้ว', hasNext = true) {
+    const badge = item('strong','✓ ' + label);
+    badge.className = 'stage-pass-badge';
+    const feedback = get('feedback');
+    feedback.dataset.tone = 'right';
+    feedback.replaceChildren(badge,document.createTextNode(explanation));
+    const next = get('next');
+    next.hidden = !hasNext;
+    if (hasNext) {
+      next.setAttribute('data-stage-next','');
+      next.focus({preventScroll:true});
+      next.scrollIntoView({block:'nearest'});
+    }
+  }
   function checkAnswer(answer, button) {
     const stage = currentStage();
     const correct = answer === stage.key;
-    const repaired = observedOriginal(stage);
     const feedback = get('feedback');
     answerSound(correct);
     if (!correct) {
       button.dataset.tone = 'wrong';
       feedback.dataset.tone = 'wrong';
-      feedback.textContent = repaired ? 'ยังไม่ถูก ลองตอบใหม่ได้เลย' :
-        'ยังไม่ผ่าน · เฉลย: ' + stage.answers[stage.key] + ' — ' + stage.explain;
-      buddy('think', repaired ? 'ลองนึกถึงผลที่เห็นตอนทดสอบวงจร แล้วเลือกอีกครั้งนะ' : 'ลองดูเฉลยแล้วเลือกอีกครั้งนะ');
+      feedback.textContent = 'ยังไม่ถูก ลองตอบใหม่ได้เลย';
+      buddy('think', 'ลองนึกถึงผลที่เห็นตอนทดสอบวงจร แล้วเลือกอีกครั้งนะ');
       return;
     }
     if (stage.goal === 'exam') {
@@ -1233,28 +1250,19 @@ function startGame() {
     }
     [...get('options').children].forEach(option => { option.disabled = true; });
     button.dataset.tone = 'right';
-    feedback.dataset.tone = 'right';
-    if (repaired) {
-      const badge = item('strong','✓ ผ่านด่านแล้ว');
-      badge.className = 'repair-pass-badge';
-      feedback.replaceChildren(badge,document.createTextNode(stage.explain));
-    } else feedback.textContent = (stage.goal === 'exam' ? 'ตอบถูก! ' : 'ผ่านด่านแล้ว! ') + stage.explain;
-    buddy('happy', passed === stageCount ? 'เก่งมาก! ผ่านครบทุกด่านแล้ว' : 'ติ๊ง! ผ่านด่านแล้ว ไปต่อกันเลย');
-    const next = get('next');
-    next.hidden = stage.goal === 'exam' && stage.index === examQuestions.length - 1;
+    const exam = stage.goal === 'exam';
+    showStagePassed(stage.explain,exam ? 'ตอบถูก' : 'ผ่านด่านแล้ว',
+      !exam || stage.index < examQuestions.length - 1);
+    buddy('happy', passed === stageCount ? 'เก่งมาก! ผ่านครบทุกด่านแล้ว' : 'ติ๊ง! ตอบถูกแล้ว');
     renderNav();
-    if (repaired) {
-      next.setAttribute('data-repair-next','');
-      next.focus({preventScroll:true});
-      next.scrollIntoView({block:'nearest'});
-    }
   }
   get('next').onclick = () => {
-    if (current === stageCount - 1 || (current === 0 && passed === stageCount)) {
+    if (current === stageCount - 1) {
       hideQuestion();
       get('make-award').focus();
+      get('make-award').click();
     }
-    else { load(current === 0 ? Math.max(1, passed) : current + 1); window.scrollTo(0,0); }
+    else { load(current + 1); window.scrollTo(0,0); }
   };
   const certificate = get('certificate-art');
   const certificateMascot = new Image();
