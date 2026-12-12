@@ -1123,9 +1123,10 @@ function startGame() {
       '<mask id="' + maskId + '"><rect width="192" height="144" fill="white"/>' + symbols.join('') +
       '</mask></defs><g mask="url(#' + maskId + ')">' + paths.join('') + '</g></svg>';
   }
-  function examSolutionDiagram(question, step, caption, {maskId, onSwitch, onBulb} = {}) {
+  function examSolutionDiagram(question, step, caption, {maskId, onSwitch, onBulb, brightness} = {}) {
     const figure = item('figure','');
     figure.className = 'exam-solution';
+    if (brightness) figure.dataset.brightness = brightness;
     const diagram = item('div','');
     diagram.className = 'exam-solution-grid';
     if (!onSwitch && !onBulb) diagram.setAttribute('aria-hidden','true');
@@ -1160,11 +1161,12 @@ function startGame() {
         if (part) {
           cell.innerHTML = symbol(part.kind,part.rotation,Boolean(step.open));
           labelExamPart(cell,part.kind);
-          if ((onSwitch || onBulb) && part.kind.startsWith('bulb')) {
+          if ((onSwitch || onBulb || brightness) && part.kind.startsWith('bulb')) {
             const lit = result.powered.has(index);
             cell.toggleAttribute('data-lit-bulb',lit);
             if (!bulbControl) cell.setAttribute('role','img');
-            cell.setAttribute('aria-label',PARTS[part.kind][0] + (lit ? ' สว่าง' : ' ดับ'));
+            const light = !lit ? ' ดับ' : brightness === 'series' ? ' สว่างน้อยกว่า' : brightness === 'single' ? ' สว่างกว่า' : ' สว่าง';
+            cell.setAttribute('aria-label',PARTS[part.kind][0] + light);
           }
           if (linked && part.kind === 'tee') {
             const activeArms = edges.filter((_,direction) => linked.has(neighbor(index,direction,WIDTH,board.length)));
@@ -1262,6 +1264,40 @@ function startGame() {
     render();
     return panel;
   }
+  function interactiveBrightnessDiagram(question) {
+    const panel = item('div','');
+    panel.className = 'exam-brightness-demo';
+    const choices = item('div','');
+    choices.className = 'exam-brightness-options';
+    choices.setAttribute('role','group');
+    choices.setAttribute('aria-label','เลือกวงจรเพื่อเปรียบเทียบความสว่าง');
+    const labels = ['A กับ P ต่ออนุกรม','P ดวงเดียว'];
+    const buttons = labels.map((label,index) => {
+      const button = item('button',label);
+      button.type = 'button';
+      button.onclick = () => render(index);
+      return button;
+    });
+    const status = item('p','');
+    status.className = 'exam-switch-status';
+    status.setAttribute('role','status');
+    let figure;
+    function render(index) {
+      buttons.forEach((button,option) => button.setAttribute('aria-pressed',String(option === index)));
+      const next = examSolutionDiagram(question,question.steps[index],labels[index],{
+        maskId:'exam-flow-brightness',brightness:index === 0 ? 'series' : 'single'
+      });
+      if (figure) figure.replaceWith(next);
+      else panel.append(next,status);
+      figure = next;
+      status.textContent = index === 0 ? 'หลอด P สว่างน้อยกว่า · กระแสในวงจรน้อยลง' :
+        'หลอด P สว่างกว่า · กระแสในวงจรมากขึ้น';
+    }
+    choices.append(...buttons);
+    panel.append(choices);
+    render(0);
+    return panel;
+  }
   function examSolutionIllustration(question,index) {
     const group = item('div','');
     group.className = 'exam-solution-group';
@@ -1278,9 +1314,8 @@ function startGame() {
       group.append(interactiveBulbDiagram(question));
       return group;
     }
-    if (index === 5) group.append(examSolutionDiagram(question,question.steps[0],'A และ P ต่ออนุกรม',{maskId:'exam-flow-compare-brightness'}));
-    const caption = index === 3 ? 'ไม้ตัดแขนงหลอด A' : 'P ดวงเดียว · สว่างกว่า';
-    group.append(examSolutionDiagram(question,question.steps.at(-1),caption,{maskId:'exam-flow-' + index}));
+    if (index === 5) group.append(interactiveBrightnessDiagram(question));
+    else group.append(examSolutionDiagram(question,question.steps[0],'ไม้ตัดแขนงหลอด A',{maskId:'exam-flow-' + index}));
     return group;
   }
   function showExamSummary(lastAnswer = '') {

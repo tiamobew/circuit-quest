@@ -707,3 +707,18 @@ footer p + p{margin-top:.2rem}
 #exam-summary .exam-bulb-toggle.exam-circuit-break{background:#ffedd3;color:#a6460a;border-color:#a6460a}
 #exam-summary .exam-bulb-toggle:disabled{opacity:1;cursor:default}
 #exam-summary .exam-bulb-toggle:focus-visible{outline:3px solid #2352a6;outline-offset:2px;z-index:1}
+
+.exam-brightness-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;margin:.45rem 0 .2rem}
+#exam-summary .exam-brightness-options button{
+  min-height:44px;padding:.35rem .4rem;border-color:#5d937e;background:#e2f4ea;
+  color:#104832;font-size:.88rem;line-height:1.35
+}
+#exam-summary .exam-brightness-options button[aria-pressed=true]{background:#116b45;color:#fff;border-color:#08472c}
+.exam-solution[data-brightness=series] [data-lit-bulb] .symbol circle{
+  fill:#ffeeb7;fill-opacity:.32;filter:none
+}
+.exam-solution[data-brightness=single] [data-lit-bulb] .symbol circle{
+  fill:#ffe660;fill-opacity:.75;filter:drop-shadow(0 0 5px #edaa15) drop-shadow(0 0 2px #ffcf38)
+}
+.exam-solution[data-brightness=series] .exam-solution-flow polyline{animation-duration:2.3s}
+.exam-solution[data-brightness=single] .exam-solution-flow polyline{animation-duration:1.15s}
