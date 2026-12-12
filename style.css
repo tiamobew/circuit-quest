@@ -809,3 +809,16 @@ footer p + p{margin-top:.2rem}
   border:2px solid #9a5a0e;font-weight:900
 }
 .learning-activity[data-next-activity] button:focus-visible{outline:3px solid #194891;outline-offset:2px}
+
+#learning-report-complete{
+  margin:.45rem 0;padding:.5rem .65rem;border:2px solid #308662;border-radius:9px;
+  background:#dcf7e7;color:#0d5034;font-size:1.04rem;font-weight:900
+}
+#report-exports:not([hidden]){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.4rem 0 .85rem
+}
+#report-exports button{
+  min-height:48px;padding:.35rem .45rem;line-height:1.35;font-size:.88rem;font-weight:900;
+  color:#fff;background:#126645;border:2px solid #09472f
+}
+#report-exports button:focus-visible{outline:3px solid #194891;outline-offset:2px}

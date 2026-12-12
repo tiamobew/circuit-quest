@@ -1757,7 +1757,9 @@ function startGame() {
       section.append(heading,list);
       return section;
     }));
-    get('report-exports').hidden = points !== total;
+    const complete = points === total;
+    get('learning-report-complete').hidden = !complete;
+    get('report-exports').hidden = !complete;
     const dialog = get('learning-report');
     dialog.showModal();
     const next = jumpToPending && dialog.querySelector('.learning-activity button');
