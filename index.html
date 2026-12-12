@@ -8,14 +8,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=63">
+<link rel="stylesheet" href="style.css?v=64">
 <script src="game.js?v=63" defer></script>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ <div id="brand-buddy"></div></div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
 <main>
-<section class="hero">
-<div><p class="eyebrow">ห้องทดลองวิทยาศาสตร์ · ป.6</p><h1>เมืองจิ๋ว <em>พลังไฟ</em></h1><p>เลือกบล็อก ต่อวงจร แล้วปลุกเมืองให้ทำงาน!</p></div>
+<section class="hero home-cover">
+<h1><img class="game-cover" src="circuit-quest-cover.png" width="1672" height="941" alt="เมืองจิ๋ว พลังไฟ — ภารกิจนักต่อวงจร"></h1>
+</section>
+<section id="enrollment" class="panel">
+<form id="start-form">
+<label for="player-name">ชื่อ–นามสกุล</label>
+<input id="player-name" required maxlength="90" autocomplete="off">
+<button class="primary" type="submit">เริ่มเล่น</button>
+</form>
+<p>นาฬิกาเริ่มนับเมื่อกดเริ่มเล่น</p>
 <div id="hero-buddy">
 <div class="buddy" id="buddy" data-mood="ready">
 <div class="mascot" aria-hidden="true">
@@ -27,11 +35,6 @@
 <div><strong>น้องวงจร</strong><p id="buddy-message" role="status">สวัสดี! ลงชื่อแล้วมาประกอบวงจรด้วยกันนะ</p></div>
 </div>
 </div>
-</section>
-<section id="enrollment" class="panel">
-<h2>ลงชื่อเข้าห้องทดลอง</h2>
-<form id="start-form"><label for="player-name">ชื่อ–นามสกุล</label> <input id="player-name" required maxlength="90" autocomplete="off"> <button class="primary">เริ่มกิจกรรม</button></form>
-<p>นาฬิกาเริ่มนับเมื่อกดเริ่มกิจกรรม เล่นได้ตามจังหวะของตัวเอง</p>
 </section>
 <div class="stage-bar">
 <div id="stage-picker" hidden>

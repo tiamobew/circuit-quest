@@ -863,3 +863,26 @@ footer p + p{margin-top:.2rem}
 #quiz #options button[data-tone=wrong]{background:#ffdee3;color:#822330}
 #quiz #question,#board{scroll-margin-block:calc(var(--game-header,48px) + 8px) 10px}
 #stage-result-actions{scroll-margin-block:calc(var(--game-header,48px) + 8px) 12px}
+
+.hero.home-cover{
+  display:block;width:min(100%,960px);margin-inline:auto;padding:0;border-radius:clamp(10px,2.2vw,20px);
+  background:#102a4d;box-shadow:0 8px 25px #102b4b23
+}
+.hero.home-cover h1{margin:0;line-height:0}
+.game-cover{display:block;width:100%;height:auto}
+.playing .hero.home-cover{display:none}
+#enrollment{width:min(100%,960px);margin:.7rem auto 0}
+#start-form{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  gap:.45rem .65rem;margin:0
+}
+#start-form label{font-weight:800}
+#start-form #player-name{width:100%;min-width:0;min-height:44px;margin:0}
+#start-form .primary{min-height:44px;padding-inline:.95rem}
+#enrollment>p{margin:.45rem 0;color:#3f5a71;font-size:.84rem}
+#enrollment #hero-buddy .buddy{max-width:none;min-height:0;margin-top:.45rem}
+#enrollment #hero-buddy .mascot{flex-basis:50px;width:50px}
+@media(max-width:540px){
+  #start-form{grid-template-columns:minmax(0,1fr) auto;gap:.24rem .45rem}
+  #start-form label{grid-column:1/-1}
+}
