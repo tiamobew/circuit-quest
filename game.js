@@ -15,6 +15,7 @@ const PARTS = {
   turbine: ['กังหันจำลอง', [1, 3], 'M0 24H13 M35 24H48', '<circle cx="24" cy="24" r="11"/><text x="24" y="28" text-anchor="middle" font-size="10" fill="currentColor" stroke="none">M</text>', '🌬️'],
   pump: ['เครื่องสูบน้ำ', [1, 3], 'M0 24H13 M35 24H48', '<circle cx="24" cy="24" r="11"/><text x="24" y="28" text-anchor="middle" font-size="10" fill="currentColor" stroke="none">M</text>', '💧']
 };
+PARTS.motor = ['มอเตอร์',...PARTS.fan.slice(1)];
 const circuitParts = Object.keys(PARTS);
 for (const letter of ['A','B','C','D','P']) PARTS['bulb' + letter] = ['หลอด ' + letter,...PARTS.bulb.slice(1)];
 PARTS.wood = ['ไม้',...PARTS.plastic.slice(1)];
@@ -53,7 +54,7 @@ const devicePictures = {
 const circuitPictures = {
   wire:'wire-image', wireV:'wire-image', bend:'wire-image', tee:'joint-image', cross:'joint-image',
   battery:'battery-image', bulb:'bulb-image', fan:'fan-image', turbine:'turbine-image',
-  pump:'pump-image', metal:'metal-image', plastic:'plastic-image'
+  pump:'pump-image', motor:'motor-image', metal:'metal-image', plastic:'plastic-image'
 };
 const tile = (kind, rotation = 0) => ({kind, rotation});
 const loop = {0:tile('bend',1), 1:tile('battery'), 2:tile('wire'), 3:tile('bend',2),
@@ -102,6 +103,11 @@ const stageSolutions = {
   repair:{...branch,7:null,13:tile('bulb')},
   final:{...branch,7:tile('bulb'),13:tile('bulb'),14:tile('fan')}
 };
+const assessmentQuiz = [
+  {q:'ถ้ายกสวิตช์ขึ้นจนหน้าสัมผัสแยก หลอดไฟจะเป็นอย่างไร',answers:['ดับ เพราะวงจรเปิด','สว่างขึ้น','สว่างเท่าเดิม'],key:0},
+  {q:'ถ้าถอดหลอดหนึ่งดวงในวงจรอนุกรม อีกดวงจะเป็นอย่างไร',answers:['ยังติด','ดับ เพราะเส้นทางขาด','สว่างขึ้น'],key:1},
+  {q:'ถ้าถอดหลอดดวงหนึ่งในวงจรขนาน อีกดวงจะเป็นอย่างไร',answers:['ดับเสมอ','สว่างเท่าเดิมทุกกรณี','ยังติดได้เมื่อแขนงนั้นต่อครบ'],key:2}
+];
 const assessments = [
   {title:'หลอดไฟกับสวิตช์', type:'switch', pattern:{...loop,13:tile('bulb'),14:tile('switch')},
    task:'สร้างวงจรตามภาพให้หลอดไฟ 1 ดวงติดเมื่อสวิตช์อยู่ที่ ON',
@@ -175,7 +181,7 @@ const stages = [
    lesson:'แผ่นที่มีขั้วหันเข้าหากันจึงเชื่อมต่อกัน ใช้ถ่านไฟฉายหนึ่งแผ่นต่อวงจร',
    hint:'เริ่มจากแบตเตอรี่ หลอดไฟ สายตรง และสายงอ 4 มุม'},
   ...assessments.map((question, index) => ({
-    ...question, goal:'assessment', index, setup:{},
+    ...question, ...assessmentQuiz[index], explain:question.explanation, goal:'assessment', index, setup:{},
     tools:['battery','bulb','wire','bend',...(question.type === 'switch' ? ['switch'] :
       question.type === 'parallel' ? ['tee'] : [])]
   })),
@@ -183,12 +189,22 @@ const stages = [
     ...question,index,goal:'exam',level:'ตะลุยข้อสอบ',setup:{},
     description:question.title + ' · ประกอบตามภาพโดยเริ่มที่มุมบนซ้าย',
     tools:[...new Set(['wire','bend','battery',...Object.values(question.pattern).map(part=>part.kind)])]
-  }))
+  })),
+  {title:'ห้องทดลองตัวนำและฉนวน',goal:'materials',level:'ด่านฝึกเสริม',
+   setup:{...loop,13:tile('bulb'),14:null},pattern:{...loop,13:tile('bulb')},
+   tools:['metal','wood','graphite','plastic'],
+   steps:['metal','wood','graphite','plastic'].map(kind=>({label:PARTS[kind][0],change:{14:tile(kind)}})),
+   task:'ใส่วัสดุทีละชิ้นที่แถว 3 ช่อง 3 แล้วกดทดสอบวงจรให้ครบทั้ง 4 ชิ้น',
+   lesson:'วัสดุที่ทำให้หลอดติดในแบบจำลองนี้คือตัวนำไฟฟ้า',
+   hint:'แตะวัสดุแล้วแตะช่องแถว 3 ช่อง 3 เพื่อเปลี่ยนวัสดุ',
+   q:'วัสดุคู่ใดทำให้หลอดติดในแบบจำลองนี้',
+   answers:['ไม้กับพลาสติก','คลิปโลหะกับไส้ดินสอ','ไม้กับคลิปโลหะ'],key:1,
+   explain:'คลิปโลหะและแกรไฟต์ในไส้ดินสอนำไฟฟ้า ส่วนไม้แห้งและพลาสติกเป็นฉนวน'}
 ];
 const WIDTH = 6;
 const HEIGHT = 5;
 const MAX_COLUMNS = 12;
-const MAX_ROWS = 8;
+const MAX_ROWS = 10;
 
 function neighbor(index, direction, width, size) {
   const column = index % width;
@@ -362,6 +378,7 @@ function startGame() {
   const get = id => document.getElementById(id);
   const stageCount = stages.findIndex(stage => !stage.goal);
   let assessmentPassed = new Set();
+  let materialsPassed = false;
   let examPassed = new Set();
   let trials = new Map();
   let testPending = true;
@@ -382,7 +399,7 @@ function startGame() {
     return element;
   };
   function save() {
-    const progress = {passed, startedAt, completedAt, assessments:[...assessmentPassed], exams:[...examPassed]};
+    const progress = {passed, startedAt, completedAt, assessedQuiz:[...assessmentPassed], materialsPassed, exams:[...examPassed]};
     progressByName.set(player, progress);
     try { localStorage.setItem('circuit-quest-v3:' + player, JSON.stringify(progress)); }
     catch { /* Progress remains available while the page is open. */ }
@@ -453,7 +470,7 @@ function startGame() {
     stages.forEach((stage, index) => {
       const exam = stage.goal === 'exam';
       const assessment = stage.goal === 'assessment';
-      const completed = exam ? examPassed.has(stage.index) : assessment ? assessmentPassed.has(stage.index) : index < passed;
+      const completed = exam ? examPassed.has(stage.index) : assessment ? assessmentPassed.has(stage.index) : stage.goal === 'materials' ? materialsPassed : index < passed;
       const prefix = exam ? 'ตะลุยข้อ ' + (stage.index + 1) : assessment ? 'ข้อ ' + (stage.index + 1) : index < stageCount ? 'ด่าน ' + (index + 1) : '';
       const option = item('option',(completed ? '✓ ' : '') + (prefix ? prefix + ' · ' : '') + stage.title);
       option.value = index;
@@ -585,8 +602,12 @@ function startGame() {
       const turns = required ? turnsToTarget(part || (previewKind && tile(previewKind, previewRotation)), required.expected) : guides[i];
       const isEditTarget = editTarget?.index === i;
       if (isEditTarget) cell.setAttribute('data-edit-target','');
-      const action = isEditTarget ? (stage.goal === 'material' ? 'เปลี่ยน' : 'ลบ') : correct ? '✓' : required && !required.expected ? 'ลบ' :
-        turns === 0 ? (required ? 'วาง' : '✓') : !turns && part ? '!' : '';
+      if (stage.goal === 'materials' && i === 2 * columns + 2) {
+        cell.setAttribute('data-material-test','');
+        if (!part) cell.append(item('span','ใส่วัสดุ'));
+      }
+      const action = isEditTarget ? (stage.goal === 'material' ? 'เปลี่ยน' : 'ลบ') : correct ? '' : required && !required.expected ? 'ลบ' :
+        turns === 0 ? (required ? 'วาง' : '') : !turns && part ? '!' : '';
       const placement = (required ? ' จุด ' + required.number + ' ' + required.label : '') +
         (correct ? ' ถูกต้องแล้ว' : turns ? ' หมุนตามเข็มนาฬิกา ' + 90 * turns + ' องศา' :
           turns === 0 ? ' วางได้เลย' : '');
@@ -657,8 +678,8 @@ function startGame() {
   function renderTestButton(stage) {
     const original = (stage.goal === 'material' && !observations.insulator) ||
       (stage.goal === 'repair' && !observations.short);
-    const trial = stage.goal === 'exam' ? findExamTrial(stage,board,columns,switchOpen) : -1;
-    const ready = stage.goal === 'exam' ? trial >= 0 && !trials.has(trial) && (trial === 0 || trials.has(0)) :
+    const trial = stage.steps ? findExamTrial(stage,board,columns,switchOpen) : -1;
+    const ready = stage.steps ? trial >= 0 && !trials.has(trial) && (stage.goal === 'materials' || trial === 0 || trials.has(0)) :
       targets.size ? completedTargets() === targets.size :
       board.some(part => part?.kind === 'battery') && board.some(part => part && LOADS.includes(part.kind));
     const priority = original || (testPending && ready && Boolean(stage.goal));
@@ -672,6 +693,7 @@ function startGame() {
       stage.goal === 'material' ? (observations.insulator ? 'เปลี่ยนเป็นคลิปโลหะ แล้วกดทดสอบวงจรอีกครั้ง' : 'กดทดสอบวงจรเดิมก่อนเปลี่ยนพลาสติกเป็นคลิปโลหะ') :
       stage.goal === 'repair' ? (observations.short ? 'ลบสายไฟทางลัด แล้วกดทดสอบวงจรอีกครั้ง' : 'กดทดสอบวงจรเดิมก่อนลบสายไฟทางลัด') :
       stage.goal === 'fan' ? (observations.fanOn ? 'สลับเป็น OFF แล้วกดทดสอบวงจรอีกครั้ง' : 'ต่อให้ครบ ตั้งสวิตช์เป็น ON แล้วกดทดสอบวงจรก่อนสลับเป็น OFF') :
+      stage.goal === 'materials' ? 'ใส่วัสดุทีละชิ้นและกดทดสอบให้ครบ 4 ชิ้น' :
       stage.goal === 'exam' ? 'ต่อให้ตรงภาพ แล้วกดทดสอบวงจรตามรายการก่อนตอบคำถาม' :
       stage.goal === 'assessment' ? 'ต่อให้ครบ แล้วกดทดสอบวงจรเพื่อส่งคำตอบ' :
       stage.goal ? 'ต่อให้ครบ แล้วกดทดสอบวงจรก่อนตอบคำถาม' :
@@ -776,7 +798,9 @@ function startGame() {
     const parts = currentStage().tools;
     const tools = !matching && parts.includes('wire') && !parts.includes('wireV') ?
       parts.flatMap(kind => kind === 'wire' ? ['wire','wireV'] : [kind]) : parts;
-    palette.replaceChildren(...tools.map(kind => {
+    const wires = ['wire','wireV','bend','tee','cross'];
+    const ordered = matching ? tools : [...wires.filter(kind => tools.includes(kind)),...tools.filter(kind => !wires.includes(kind))];
+    palette.replaceChildren(...ordered.map(kind => {
       const button = item('button', '');
       const diagram = symbol(kind, selected === kind ? rotation : 0, switchOpen);
       if (matching) {
@@ -953,8 +977,8 @@ function startGame() {
     const exam = stage.goal === 'exam';
     const free = index === stageCount;
     trials.clear();
-    get('experiment').hidden = !exam;
-    if (exam) renderTrialLog(stage);
+    get('experiment').hidden = !stage.steps;
+    if (stage.steps) renderTrialLog(stage);
     matched = new Set();
     get('matches').hidden = !matching;
     get('palette').classList.toggle('match-palette', matching);
@@ -974,9 +998,10 @@ function startGame() {
     if (stage.goal === 'final') renderReference({pattern:stageSolutions.final,
       description:'วงจรขนานสองแขนง แขนงบนมีหลอดไฟ แขนงล่างมีหลอดไฟต่อกับพัดลม'});
     get('circuit-tools').hidden = matching;
+    get('switch').hidden = stage.goal === 'materials';
     get('lab-title').textContent = matching ? 'โต๊ะจับคู่สัญลักษณ์' : 'โต๊ะประกอบวงจร';
     columns = free ? 10 : 8;
-    rows = free ? 7 : 6;
+    rows = free ? 9 : 8;
     const remap = index => Math.floor(index / WIDTH) * columns + index % WIDTH;
     targets = new Map(stageTargets(stage).map(target => {
       const index = remap(target.index);
@@ -1524,15 +1549,16 @@ function startGame() {
       return;
     }
     testPending = false;
-    if (stage.goal === 'exam') {
+    if (stage.goal === 'exam' || stage.goal === 'materials') {
       const trial = findExamTrial(stage, board, columns, switchOpen);
       if (trial < 0) {
         message += ' · ตรวจผังอ้างอิงและเงื่อนไขในรายการทดลอง';
-      } else if (trial > 0 && !trials.has(0)) {
+      } else if (stage.goal === 'exam' && trial > 0 && !trials.has(0)) {
         message = 'ทดสอบวงจรตามภาพในรายการแรกก่อน แล้วจึงเปลี่ยนเงื่อนไข';
       } else {
         const devices = [...powered].sort((a,b) => a-b).map(i => PARTS[board[i].kind][0]);
         let outcome = devices.length ? devices.join(', ') + ' ทำงาน' : 'ไม่มีอุปกรณ์ทำงาน';
+        if (stage.goal === 'materials') outcome = powered.size ? 'หลอดติด · ตัวนำไฟฟ้า' : 'หลอดดับ · ฉนวนไฟฟ้า';
         if (stage.index === 5) outcome += trial === 0 ? ' · P สว่างน้อยกว่า' : ' · P สว่างมากกว่า';
         trials.set(trial,outcome);
         renderTrialLog(stage);
@@ -1550,10 +1576,8 @@ function startGame() {
         'ยังไม่ตรงกับภาพ ลองตรวจจำนวนอุปกรณ์และเส้นทางของแต่ละแขนง แล้วทดสอบอีกครั้ง';
       answerSound(correct);
       if (correct) {
-        assessmentPassed.add(stage.index);
-        showStagePassed(stage.explanation,'ผ่านข้อนี้แล้ว');
-        save();
-        renderNav();
+        message = 'ต่อวงจรถูกต้องแล้ว ตอบคำถามเพื่อรับคะแนน';
+        showQuiz(stage);
       }
     } else if (current < stageCount && finished && meetsGoal(stage.goal, board, result, switchOpen, observations)) {
       message += ' ภารกิจสำเร็จ ตอบคำถามเพื่อผ่านด่าน';
@@ -1621,6 +1645,15 @@ function startGame() {
       examPassed.add(stage.index);
       save();
     }
+    if (stage.goal === 'assessment') {
+      assessmentPassed.add(stage.index);
+      save();
+    }
+    if (stage.goal === 'materials') {
+      materialsPassed = true;
+      get('next').textContent = 'ดูผลการเรียน';
+      save();
+    }
     if (current === passed) {
       passed++;
       if (passed === stageCount) completedAt = Date.now();
@@ -1640,6 +1673,11 @@ function startGame() {
     }
   }
   get('next').onclick = () => {
+    if (currentStage().goal === 'materials') {
+      presentQuestion(false);
+      showLearningReport();
+      return;
+    }
     if (currentStage().goal === 'exam') {
       if (examComplete()) {
         presentQuestion(false);
@@ -1658,6 +1696,85 @@ function startGame() {
       get('make-award').click();
     }
     else { load(current + 1); window.scrollTo(0,0); }
+  };
+  function learningRows() {
+    return [['ด่านฝึก',passed,stageCount],['ทดลองตัวนำและฉนวน',Number(materialsPassed),1],
+      ['ทดสอบภาคปฏิบัติ',assessmentPassed.size,assessments.length],['ตะลุยข้อสอบ',examPassed.size,examQuestions.length]];
+  }
+  function showLearningReport() {
+    const rows = learningRows();
+    const total = rows.reduce((sum,row) => sum + row[2],0);
+    const points = rows.reduce((sum,row) => sum + row[1],0);
+    get('learning-report-score').textContent = player + ' · คะแนนกิจกรรม ' + points + ' / ' + total;
+    get('learning-report-list').replaceChildren(...rows.map(([title,score,max]) => item('li',title + ' · ' + score + ' / ' + max)));
+    get('report-exports').hidden = points !== total;
+    get('learning-report').showModal();
+  }
+  function drawLearningReport() {
+    const canvas = get('certificate-print');
+    const ink = canvas.getContext('2d');
+    ink.fillStyle = '#eef9f3';
+    ink.fillRect(0,0,canvas.width,canvas.height);
+    ink.fillStyle = '#14513a';
+    ink.fillRect(0,0,canvas.width,238);
+    ink.fillStyle = '#fff';
+    ink.font = '800 61px "Noto Sans Thai", sans-serif';
+    ink.fillText('ผลการเรียน เมืองจิ๋ว พลังไฟ',110,148,1580);
+    ink.fillStyle = '#143f32';
+    ink.font = '700 49px "Noto Sans Thai", sans-serif';
+    ink.fillText(get('learning-report-score').textContent,110,365,1580);
+    ink.font = '600 42px "Noto Sans Thai", sans-serif';
+    learningRows().forEach(([title,score,max],index) => ink.fillText(title + ' · ' + score + ' / ' + max,125,506 + index * 110,1550));
+    return canvas;
+  }
+  get('learning-report-button').onclick = showLearningReport;
+  get('report-png').onclick = () => {
+    const link = item('a','');
+    link.download = 'ผลการเรียน-เมืองจิ๋วพลังไฟ.png';
+    link.href = drawLearningReport().toDataURL('image/png');
+    document.body.append(link);
+    link.click();
+    link.remove();
+  };
+  get('report-pdf').onclick = () => {
+    drawLearningReport();
+    document.body.dataset.print = 'certificate';
+    window.print();
+  };
+  get('teacher-key-button').onclick = () => {
+    get('teacher-unlock').hidden = false;
+    get('teacher-answers').hidden = true;
+    get('teacher-pin').value = '';
+    get('teacher-error').textContent = '';
+    get('teacher-key').showModal();
+  };
+  get('teacher-unlock').onsubmit = async event => {
+    event.preventDefault();
+    const field = get('teacher-pin');
+    const dialog = get('teacher-key');
+    try {
+      const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(field.value.trim()));
+      if (!dialog.open) return;
+      field.value = '';
+      const hash = Array.from(new Uint8Array(digest),byte => byte.toString(16).padStart(2,'0')).join('');
+      if (hash !== 'bcaac105c75e7c19ae4e3d6417975722a986d53a115fa7e697235f880797cbbd') {
+        get('teacher-error').textContent = 'รหัสไม่ถูกต้อง ลองใหม่ได้';
+        field.focus();
+        return;
+      }
+      const rows = stages.filter(stage => stage.goal).map(stage => {
+        const row = item('li','');
+        row.append(item('strong',stage.title));
+        if (stage.answers) row.append(item('p',stage.q),item('p','คำตอบ · ' + stage.answers[stage.key]),item('p',stage.explain));
+        else row.append(...matches.map(([,label,,description]) => item('p',label + ' · ' + description)));
+        return row;
+      });
+      get('teacher-answers').replaceChildren(...rows);
+      get('teacher-answers').hidden = false;
+      get('teacher-unlock').hidden = true;
+    } catch {
+      get('teacher-error').textContent = 'เปิดเฉลยไม่ได้ในเบราว์เซอร์นี้ ให้เปิดผ่าน HTTPS หรือ localhost';
+    }
   };
   const certificate = get('certificate-art');
   const certificateMascot = new Image();
@@ -1837,8 +1954,9 @@ function startGame() {
     }
     catch { /* Continue with in-memory progress. */ }
     passed = Number.isInteger(saved?.passed) ? Math.max(0, Math.min(stageCount,saved.passed)) : 0;
-    assessmentPassed = new Set(Array.isArray(saved?.assessments) ?
-      saved.assessments.filter(index => Number.isInteger(index) && index >= 0 && index < assessments.length) : []);
+    materialsPassed = Boolean(saved?.materialsPassed);
+    assessmentPassed = new Set(Array.isArray(saved?.assessedQuiz) ?
+      saved.assessedQuiz.filter(index => Number.isInteger(index) && index >= 0 && index < assessments.length) : []);
     examPassed = new Set(Array.isArray(saved?.exams) ? saved.exams.filter(index =>
       Number.isInteger(index) && index >= 0 && index < examQuestions.length) : []);
     startedAt = saved?.startedAt || Date.now();

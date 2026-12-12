@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=51">
-<script src="game.js?v=51" defer></script>
+<link rel="stylesheet" href="style.css?v=52">
+<script src="game.js?v=52" defer></script>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ <div id="brand-buddy"></div></div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
@@ -40,6 +40,7 @@
 <span id="assessment-score">ปฏิบัติ 0 / 3 ข้อ</span>
 <button id="open-exam" type="button">ตะลุยข้อสอบ</button>
 <span id="exam-score" hidden></span>
+<div class="review-tools"><button id="learning-report-button" type="button">ผลการเรียน</button><button id="teacher-key-button" type="button">เฉลยรวมสำหรับครู</button></div>
 <button id="open-exam-summary" type="button" aria-haspopup="dialog" hidden>ดูสรุปผลข้อสอบ</button>
 <div class="stage-progress">
 <p id="progress" role="status">ผ่าน 0/9 ด่าน · ทำแล้ว 0% · เหลือ 100%</p>
@@ -121,6 +122,20 @@
 <p id="exam-summary-score"></p>
 <ol id="exam-summary-list"></ol>
 <form method="dialog"><button type="submit" autofocus>ปิดสรุปผล</button></form>
+</dialog>
+<dialog id="learning-report" class="review-dialog" aria-labelledby="learning-report-title">
+<h2 id="learning-report-title">ผลการเรียน เมืองจิ๋ว พลังไฟ</h2>
+<p id="learning-report-score"></p><ul id="learning-report-list"></ul>
+<div id="report-exports" hidden><button id="report-png" type="button">บันทึกผลเป็น PNG</button><button id="report-pdf" type="button">พิมพ์หรือบันทึกผลเป็น PDF</button></div>
+<form method="dialog"><button>ปิด</button></form>
+</dialog>
+<dialog id="teacher-key" class="review-dialog" aria-labelledby="teacher-key-title">
+<h2 id="teacher-key-title">เฉลยกิจกรรมรวมสำหรับครู</h2>
+<form id="teacher-unlock"><label for="teacher-pin">รหัสเปิดเฉลย</label>
+<input id="teacher-pin" type="password" inputmode="numeric" required autocomplete="off">
+<button type="submit">เปิดเฉลย</button><p id="teacher-error" role="status"></p></form>
+<ol id="teacher-answers" hidden></ol>
+<form method="dialog"><button>ปิด</button></form>
 </dialog>
 </body>
 </html>
