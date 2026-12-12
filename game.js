@@ -1455,6 +1455,7 @@ function startGame() {
         if (index + offset < 0 || index + offset >= examQuestions.length) continue;
         const button = item('button',label);
         button.type = 'button';
+        if (offset < 0) button.className = 'exam-previous-solution';
         button.onclick = () => {
           const destination = row[sibling].querySelector('details');
           destination.open = true;
@@ -1465,6 +1466,17 @@ function startGame() {
         };
         navigation.append(button);
       }
+      const backToList = item('button','กลับไปเลือกรายการข้อ');
+      backToList.type = 'button';
+      backToList.className = 'exam-back-to-list';
+      backToList.onclick = () => {
+        const list = get('exam-summary-list');
+        for (const expanded of list.querySelectorAll('details[open]')) expanded.open = false;
+        const dialog = get('exam-summary');
+        dialog.scrollTop += list.getBoundingClientRect().top - dialog.getBoundingClientRect().top - 8;
+        list.querySelector('summary').focus({preventScroll:true});
+      };
+      navigation.append(backToList);
       details.append(navigation);
       row.append(item('span',question.title),status,details);
       return row;

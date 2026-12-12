@@ -747,7 +747,9 @@ footer p + p{margin-top:.2rem}
 
 .exam-solution-navigation{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0 .28rem}
 #exam-summary .exam-solution-navigation button{flex:1 1 8.6rem;min-width:0;padding:.35rem .45rem;line-height:1.35}
-#exam-summary .exam-solution-navigation button:first-child:not(:only-child){
+#exam-summary .exam-solution-navigation .exam-previous-solution{
   background:#e1f3ea;color:#104832;border-color:#65a88b
 }
 .exam-solution:focus-visible{outline:3px solid #2352a6;outline-offset:2px}
+
+#exam-summary .exam-solution-navigation .exam-back-to-list{flex:1 0 100%;background:#fff;color:#1f5550;border-color:#709d93}
