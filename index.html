@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=30">
-<script src="game.js?v=30" defer></script>
+<link rel="stylesheet" href="style.css?v=31">
+<script src="game.js?v=31" defer></script>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ <div id="brand-buddy"></div></div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
@@ -51,6 +51,7 @@
 <div class="layout">
 <section class="panel mission">
 <p id="difficulty" class="eyebrow"></p><h2 id="title"></h2><p id="task"></p>
+<p id="test-instruction" role="status"></p>
 <div id="placement-help" hidden>
 <div id="stage-action">
 <strong id="stage-action-title"></strong>
@@ -58,7 +59,7 @@
 <div id="stage-action-points" aria-label="ไปยังจุดที่ต้องทำ"></div>
 </div>
 <div class="placement-heading"><strong id="placement-count"></strong></div>
-<p class="placement-legend"><span class="ready-key" id="ready-key">✓ เติมถูกแล้ว</span> <span class="turn-key">↻ หมุนตามองศาที่บอก</span></p>
+<p class="placement-legend"><span class="ready-key" id="ready-key">✓ เติมถูกแล้ว</span> <span class="turn-key">↻ ใช้ปุ่มหมุนเพื่อจัดทิศ</span></p>
 <p id="placement-status" role="status"></p>
 </div>
 <figure id="reference" hidden><figcaption id="reference-title">ภาพวงจรโจทย์</figcaption><div id="reference-diagram" role="img"></div></figure>

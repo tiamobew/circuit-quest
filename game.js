@@ -165,7 +165,7 @@ const stages = [
    q:'อะไรทำให้เกิดลัดวงจรในผังเดิม',
    answers:['หลอดไฟอยู่แถวล่าง','วงจรมีจุดแยกมากกว่าหนึ่งจุด','มีแขนงสายไฟล้วนเชื่อมขั้วแบตเตอรี่ทั้งสองขั้ว'], key:2, explain:'แขนงสายไฟล้วนเป็นเส้นทางความต้านทานต่ำที่เลี่ยงหลอดไฟ', goal:'repair'},
   {title:'ออกแบบสวนพลังไฟ', level:'ท้าทาย', setup:{}, tools:circuitParts,
-   task:'ออกแบบวงจรจากกระดานเปล่า ให้หลอดไฟสองดวงอยู่คนละแขนง และมีพัดลมทำงานร่วมด้วย',
+   task:'ออกแบบวงจรจากกระดานเปล่า ให้หลอดไฟสองดวงอยู่คนละแขนง และต่อพัดลมอนุกรมกับหลอดไฟในแขนงใดแขนงหนึ่ง',
    lesson:'เริ่มจากวาดผัง กำหนดตำแหน่งแหล่งจ่ายและจุดแยก แล้วไล่เส้นทางจากขั้วหนึ่งผ่านโหลดกลับสู่อีกขั้ว',
    hint:'ใช้ผังไฟถนนแล้วแทนสายตรงในแขนงใดแขนงหนึ่งด้วยพัดลม ให้หลอดสองดวงอยู่คนละแขนงเหมือนเดิม',
    q:'เมื่อถอดหลอดที่ต่ออนุกรมกับพัดลมในแขนงเดียวกัน พัดลมจะเป็นอย่างไร',
@@ -321,7 +321,11 @@ function meetsGoal(goal, board, result, switchOpen, observations) {
     case 'parallel': return parallelBulbs;
     case 'motors': return ofKind('turbine').some(a => ofKind('pump').some(b => independent(a,b)));
     case 'repair': return observations.short && bulbs.length > 0;
-    case 'final': return parallelBulbs && ofKind('fan').length > 0;
+    case 'final': return ofKind('fan').some(fan => bulbs.some(bulb =>
+      paths.some(path => path.loads.includes(fan) && path.loads.includes(bulb)) &&
+      paths.every(path => !path.loads.includes(fan) || path.loads.includes(bulb)) &&
+      bulbs.some(other => other !== bulb && independent(bulb, other) && independent(fan, other))
+    ));
     default: return false;
   }
 }
@@ -604,6 +608,17 @@ function startGame() {
   function completedTargets() {
     return [...targets.values()].filter(({index, expected}) => turnsToTarget(board[index], expected) === 0).length;
   }
+  function renderTestInstruction(stage) {
+    const text = stage.goal === 'match' ? 'จับคู่ครบ 8 ภาพเพื่อผ่านด่าน' :
+      stage.goal === 'material' ? (observations.insulator ? 'เปลี่ยนเป็นคลิปโลหะ แล้วกดทดสอบวงจรอีกครั้ง' : 'กดทดสอบวงจรเดิมก่อนเปลี่ยนพลาสติกเป็นคลิปโลหะ') :
+      stage.goal === 'repair' ? (observations.short ? 'ลบสายไฟทางลัด แล้วกดทดสอบวงจรอีกครั้ง' : 'กดทดสอบวงจรเดิมก่อนลบสายไฟทางลัด') :
+      stage.goal === 'fan' ? (observations.fanOn ? 'สลับเป็น OFF แล้วกดทดสอบวงจรอีกครั้ง' : 'ต่อให้ครบ ตั้งสวิตช์เป็น ON แล้วกดทดสอบวงจรก่อนสลับเป็น OFF') :
+      stage.goal === 'exam' ? 'ต่อให้ตรงภาพ แล้วกดทดสอบวงจรตามรายการก่อนตอบคำถาม' :
+      stage.goal === 'assessment' ? 'ต่อให้ครบ แล้วกดทดสอบวงจรเพื่อส่งคำตอบ' :
+      stage.goal ? 'ต่อให้ครบ แล้วกดทดสอบวงจรก่อนตอบคำถาม' :
+      'กดทดสอบวงจรได้ทุกเมื่อเพื่อสังเกตผล';
+    if (get('test-instruction').textContent !== text) get('test-instruction').textContent = text;
+  }
   function renderStageAction(stage) {
     const guided = targets.size > 0;
     get('stage-action-title').textContent = guided ? (stage.goal === 'repair' ? 'จุดที่ต้องแก้ · ลบสายไฟทางลัด' :
@@ -675,7 +690,10 @@ function startGame() {
     rotationTarget = null;
     placementArmed = false;
     board[index] = selected ? tile(selected, rotation) : null;
-    if (currentStage().goal === 'fan') observations = {};
+    if (currentStage().goal === 'fan') {
+      observations = {};
+      renderTestInstruction(currentStage());
+    }
     invalidate();
     get('board').children[index].focus({preventScroll:true});
   }
@@ -919,6 +937,7 @@ function startGame() {
     placementArmed = false;
     switchOpen = false;
     observations = {};
+    renderTestInstruction(stage);
     get('difficulty').textContent = exam ? 'ตะลุยข้อสอบ · ข้อ ' + (stage.index + 1) : assessment ? 'แบบทดสอบภาคปฏิบัติ · ข้อ ' + (stage.index + 1) :
       index < stageCount ? 'ด่านที่ ' + (index + 1) + ' · ' + stage.level : stage.level;
     get('difficulty').dataset.level = stage.level || 'แบบทดสอบ';
@@ -981,7 +1000,10 @@ function startGame() {
     if (rotationTarget !== null) {
       const part = board[rotationTarget];
       board[rotationTarget] = tile(part.kind,(part.rotation + 1) % 4);
-      if (currentStage().goal === 'fan') observations = {};
+      if (currentStage().goal === 'fan') {
+        observations = {};
+        renderTestInstruction(currentStage());
+      }
       invalidate();
     } else {
       rotation = (rotation + 1) % 4;
@@ -1024,19 +1046,19 @@ function startGame() {
     result = analyze(board, switchOpen, columns);
     const {paths, powered, shorted, sources} = result;
     const contains = (path, kind) => path.cells.some(i => board[i].kind === kind);
-    if (stage.goal === 'material' && !paths.length && board.some(part => part?.kind === 'plastic')) {
+    if (grade && stage.goal === 'material' && !paths.length && board.some(part => part?.kind === 'plastic')) {
       const metalBoard = board.map(part => part?.kind === 'plastic' ? {...part, kind:'metal'} : part);
       observations.insulator ||= analyze(metalBoard, switchOpen, columns).paths.some(path =>
         contains(path,'plastic') && contains(path,'bulb'));
     }
-    if (stage.goal === 'fan') {
+    if (grade && stage.goal === 'fan') {
       const closed = switchOpen ? analyze(board, false, columns) : result;
       const open = switchOpen ? result : analyze(board, true, columns);
       const fanControlled = [...closed.powered].some(i => board[i].kind === 'fan' && !open.powered.has(i)) &&
         !open.shorted && closed.paths.some(path => contains(path,'switch') && contains(path,'fan'));
-      if (fanControlled) observations[switchOpen ? 'fanOff' : 'fanOn'] = true;
+      if (fanControlled && (!switchOpen || observations.fanOn)) observations[switchOpen ? 'fanOff' : 'fanOn'] = true;
     }
-    observations.short ||= shorted;
+    if (grade) observations.short ||= shorted;
     const status = shorted ? 'ลัดวงจร' : powered.size ? 'ทำงาน ' + powered.size + ' ชิ้น' : 'วงจรเปิด';
     let message = shorted ? 'พบเส้นทางเชื่อมสองขั้วที่เลี่ยงอุปกรณ์ทั้งหมด ระบบจำลองตัดไฟแล้ว' :
       powered.size ? 'เส้นทางปิดทำให้อุปกรณ์ที่สว่างบนกระดานทำงาน' :
@@ -1047,10 +1069,17 @@ function startGame() {
     const finished = filled === targets.size;
     if (!finished) message += ' ทำถูกแล้ว ' + filled + '/' + targets.size + ' จุด';
     get('power').textContent = result.limited ? 'ตรวจได้ไม่ครบ' : sources === 1 ? status : 'ตรวจแหล่งจ่าย';
-    if (stage.goal === 'exam' && grade) {
+    if (!grade) {
+      get('result').textContent = message + ' · กดทดสอบวงจรเพื่อบันทึกผล';
+      renderBoard();
+      return;
+    }
+    if (stage.goal === 'exam') {
       const trial = findExamTrial(stage, board, columns, switchOpen);
       if (trial < 0) {
         message += ' · ตรวจผังอ้างอิงและเงื่อนไขในรายการทดลอง';
+      } else if (trial > 0 && !trials.has(0)) {
+        message = 'ทดสอบวงจรตามภาพในรายการแรกก่อน แล้วจึงเปลี่ยนเงื่อนไข';
       } else {
         const devices = [...powered].sort((a,b) => a-b).map(i => PARTS[board[i].kind][0]);
         let outcome = devices.length ? devices.join(', ') + ' ทำงาน' : 'ไม่มีอุปกรณ์ทำงาน';
@@ -1062,7 +1091,7 @@ function startGame() {
           showQuiz(stage);
         } else message = 'บันทึกผลแล้ว ลองเงื่อนไขถัดไปในรายการ';
       }
-    } else if (stage.goal === 'assessment' && grade) {
+    } else if (stage.goal === 'assessment') {
       const correct = finished && matchesAssessment(stage.type, board, result, columns);
       get('feedback').dataset.tone = correct ? 'right' : 'wrong';
       get('feedback').textContent = correct ? 'ผ่านข้อนี้แล้ว! ' + stage.explanation :
@@ -1080,9 +1109,13 @@ function startGame() {
       buddy('happy', 'ทำวงจรสำเร็จแล้ว! เลือกคำตอบของด่านได้เลย');
     } else if (current < stageCount) {
       hideQuestion();
-      message += ' ลองตรวจเป้าหมายของด่านอีกครั้ง';
+      if (finished && stage.goal === 'material' && !observations.insulator) message = 'ใช้พลาสติกแล้วกดทดสอบก่อน จากนั้นจึงเปลี่ยนเป็นคลิปโลหะ';
+      else if (finished && stage.goal === 'repair' && !observations.short) message = 'กดคืนค่าเริ่มต้น แล้วทดสอบวงจรเดิมก่อนลบสายทางลัด';
+      else if (finished && stage.goal === 'fan') message += observations.fanOn ? ' · สลับเป็น OFF แล้วกดทดสอบอีกครั้ง' : ' · เริ่มจากสวิตช์ ON แล้วกดทดสอบ';
+      else message += ' ลองตรวจเป้าหมายของด่านอีกครั้ง';
       buddy(shorted ? 'think' : 'ready', shorted ? 'เจอทางลัดแล้ว! มองหาสายที่ข้ามอุปกรณ์นะ' : 'สังเกตบล็อกและขั้วที่หันเข้าหากัน แล้วลองอีกครั้ง');
     }
+    renderTestInstruction(stage);
     get('result').textContent = message;
     renderBoard();
   }
