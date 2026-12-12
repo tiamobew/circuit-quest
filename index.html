@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=24">
-<script src="game.js?v=24" defer></script>
+<link rel="stylesheet" href="style.css?v=25">
+<script src="game.js?v=25" defer></script>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ <div id="brand-buddy"></div></div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
@@ -94,6 +94,7 @@
 </div>
 <section class="panel certificate" id="certificate" aria-label="ใบประกาศนักต่อวงจร" hidden>
 <canvas id="certificate-art" width="1800" height="1200" role="img"></canvas>
+<p id="certificate-status" role="status"></p>
 <div class="certificate-actions">
 <button id="save-certificate" class="primary" type="button">บันทึกเป็นรูปภาพ (PNG)</button>
 <button data-print="certificate" type="button">พิมพ์หรือบันทึกเป็น PDF</button>

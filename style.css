@@ -486,3 +486,6 @@ footer p + p{margin-top:.2rem}
 #certificate-art{display:block;width:100%;height:auto;border-radius:6px}
 .certificate-actions{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
 @media print{body[data-print=certificate] .certificate{width:100%;margin:0;border:0;padding:0;box-shadow:none}body[data-print=certificate] .certificate-actions{display:none}}
+
+#certificate-status{margin-top:.4rem;color:#34516c;font-size:.85rem}
+#certificate-status:empty{display:none}

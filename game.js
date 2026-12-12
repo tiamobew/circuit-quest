@@ -1000,7 +1000,8 @@ function startGame() {
     else { load(current === 0 ? Math.max(1, passed) : current + 1); window.scrollTo(0,0); }
   };
   const certificate = get('certificate-art');
-  function drawCertificate(name, date, elapsed) {
+  const certificateMascot = new Image();
+  function drawCertificate(name, date, elapsed, mascotReady = false) {
     const ink = certificate.getContext('2d');
     const {width,height} = certificate;
     const navy = '#173554';
@@ -1028,6 +1029,23 @@ function startGame() {
       ink.lineTo(105,0);
       ink.stroke();
       ink.restore();
+    }
+    if (mascotReady) {
+      const x = 1400, y = 106, artWidth = 260, artHeight = 230;
+      const imageWidth = certificateMascot.naturalWidth;
+      const imageHeight = certificateMascot.naturalHeight;
+      ink.save();
+      ink.beginPath();
+      ink.roundRect(x,y,artWidth,artHeight,24);
+      ink.clip();
+      ink.drawImage(certificateMascot,imageWidth * .15,imageHeight * .245,imageWidth * .69,
+        imageHeight * .455,x,y,artWidth,artHeight);
+      ink.restore();
+      ink.beginPath();
+      ink.roundRect(x,y,artWidth,artHeight,24);
+      ink.lineWidth = 3;
+      ink.strokeStyle = gold;
+      ink.stroke();
     }
     ink.fillStyle = navy;
     ink.beginPath();
@@ -1066,19 +1084,33 @@ function startGame() {
     line('ครูโสภิตรา จิตชู',1014,42,750);
     line('ผู้ออกแบบระบบ',1070,27,500,'#216455');
     certificate.setAttribute('aria-label','ใบประกาศนักต่อวงจร มอบให้ ' + name + ' ผ่านครบ ' + stageCount +
-      ' ด่าน วันที่ ' + date + ' ผู้ออกแบบระบบ ครูโสภิตรา จิตชู');
+      ' ด่าน วันที่ ' + date + ' ผู้ออกแบบระบบ ครูโสภิตรา จิตชู' + (mascotReady ? ' พร้อมภาพน้องวงจร' : ''));
   }
   get('make-award').onclick = async () => {
     if (!player || passed !== stageCount) return;
     const name = player;
     const date = new Date(completedAt).toLocaleDateString('th-TH',{dateStyle:'long',timeZone:'Asia/Bangkok'});
     const elapsed = formatTime(completedAt - startedAt);
-    drawCertificate(name,date,elapsed);
+    const ready = certificateMascot.complete && certificateMascot.naturalWidth > 0;
+    get('save-certificate').disabled = !ready;
+    get('certificate-status').textContent = ready ? '' : 'กำลังโหลดภาพน้องวงจร';
+    drawCertificate(name,date,elapsed,ready);
     get('certificate').hidden = false;
     get('certificate').scrollIntoView({block:'center'});
-    if (document.fonts) {
-      await document.fonts.ready;
-      if (player === name && !get('certificate').hidden) drawCertificate(name,date,elapsed);
+    if (!certificateMascot.getAttribute('src')) certificateMascot.src = 'nong-wong-chon.jpeg';
+    try {
+      await certificateMascot.decode();
+      if (player !== name || get('certificate').hidden) return;
+      drawCertificate(name,date,elapsed,true);
+      get('save-certificate').disabled = false;
+      get('certificate-status').textContent = '';
+      await document.fonts?.ready;
+      if (player === name && !get('certificate').hidden) drawCertificate(name,date,elapsed,true);
+    } catch {
+      certificateMascot.removeAttribute('src');
+      if (player === name && !get('certificate').hidden) {
+        get('certificate-status').textContent = 'โหลดภาพน้องวงจรไม่สำเร็จ กดรับใบประกาศอีกครั้งเพื่อลองใหม่';
+      }
     }
   };
   get('save-certificate').onclick = () => {
