@@ -735,3 +735,9 @@ footer p + p{margin-top:.2rem}
 #exam-summary .exam-material-toggle:focus-visible{outline:3px solid #2352a6;outline-offset:2px}
 .exam-solution-cell[data-buzzer-on]{background:#dcf5e8;border-radius:8px;color:#096947}
 #exam-summary .exam-listen-buzzer{width:auto;padding:.3rem .65rem;margin:0 0 .35rem}
+
+#exam-summary .exam-reset-diagram{
+  width:auto;min-height:44px;padding:.35rem .65rem;margin:.35rem 0 .1rem;
+  background:#fff8e7;color:#65410c;border-color:#af7a30;font-size:.87rem
+}
+#exam-summary .exam-reset-diagram:focus-visible{outline:3px solid #2352a6;outline-offset:2px}

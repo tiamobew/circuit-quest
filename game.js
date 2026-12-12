@@ -1406,7 +1406,17 @@ function startGame() {
       toggle.setAttribute('aria-label','ดูเฉลย ' + question.title);
       const answer = item('p','คำตอบที่ถูก · ' + String.fromCharCode(65 + question.key) + ' · ' + question.answers[question.key]);
       answer.className = 'exam-correct-answer';
-      details.append(toggle,answer,examSolutionIllustration(question,index),item('p',question.explain));
+      let illustration = examSolutionIllustration(question,index);
+      const reset = item('button','คืนค่าเริ่มต้น');
+      reset.type = 'button';
+      reset.className = 'exam-reset-diagram';
+      reset.setAttribute('aria-label','คืนค่าเริ่มต้น ข้อ ' + (index + 1));
+      reset.onclick = () => {
+        const original = examSolutionIllustration(question,index);
+        illustration.replaceWith(original);
+        illustration = original;
+      };
+      details.append(toggle,answer,reset,illustration,item('p',question.explain));
       row.append(item('span',question.title),status,details);
       return row;
     }));
