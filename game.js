@@ -1393,6 +1393,17 @@ function startGame() {
     else group.append(interactiveMaterialDiagram(question));
     return group;
   }
+  function revealExamDiagram(figure, controls = figure) {
+    const dialog = get('exam-summary');
+    const frame = dialog.getBoundingClientRect();
+    const circuit = figure.getBoundingClientRect();
+    const controlBounds = controls.getBoundingClientRect();
+    const top = frame.top + 8;
+    const bottom = top + dialog.clientHeight - 16;
+    const first = circuit.bottom - controlBounds.top <= bottom - top ? controlBounds.top : circuit.top;
+    if (first < top) dialog.scrollTop += first - top;
+    else if (circuit.bottom > bottom) dialog.scrollTop += circuit.bottom - bottom;
+  }
   function showExamSummary(lastAnswer = '') {
     const explanation = get('exam-summary-answer');
     explanation.hidden = !lastAnswer;
@@ -1429,20 +1440,26 @@ function startGame() {
           requestAnimationFrame(() => {
             const figure = original.querySelector('.exam-solution');
             if (!figure || !details.open || !original.isConnected) return;
-            const dialog = get('exam-summary');
-            const frame = dialog.getBoundingClientRect();
-            const circuit = figure.getBoundingClientRect();
-            const controls = actions.getBoundingClientRect();
-            const top = frame.top + 8;
-            const bottom = top + dialog.clientHeight - 16;
-            const first = circuit.bottom - controls.top <= bottom - top ? controls.top : circuit.top;
-            if (first < top) dialog.scrollTop += first - top;
-            else if (circuit.bottom > bottom) dialog.scrollTop += circuit.bottom - bottom;
+            revealExamDiagram(figure,actions);
           });
         }
       };
       actions.append(reset,notice);
       details.append(toggle,answer,actions,illustration,item('p',question.explain));
+      if (index < examQuestions.length - 1) {
+        const next = item('button','ดูเฉลยข้อถัดไป');
+        next.type = 'button';
+        next.className = 'exam-next-solution';
+        next.onclick = () => {
+          const following = row.nextElementSibling.querySelector('details');
+          following.open = true;
+          const figure = following.querySelector('.exam-solution');
+          figure.tabIndex = -1;
+          figure.focus({preventScroll:true});
+          revealExamDiagram(figure);
+        };
+        details.append(next);
+      }
       row.append(item('span',question.title),status,details);
       return row;
     }));
