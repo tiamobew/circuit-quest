@@ -366,8 +366,15 @@ function startGame() {
       angle * 90 + ' 24 24)" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="' +
       path + '"/>' + extra + '</g></svg>';
   }
+  function renderProgress() {
+    const remaining = Math.round(100 * (stageCount - passed) / stageCount);
+    const label = passed === stageCount ? 'ครบ ' + stageCount + '/' + stageCount + ' ด่าน' :
+      passed ? 'ผ่านถึงด่าน ' + passed + '/' + stageCount : 'ผ่าน 0/' + stageCount + ' ด่าน';
+    get('progress').textContent = label + ' · เหลือ ' + remaining + '%';
+    get('progress').title = passed ? 'ด่านล่าสุดที่ผ่าน: ' + stages[passed - 1].title : '';
+  }
   function renderNav() {
-    get('progress').textContent = 'ผ่าน ' + passed + ' / ' + stageCount + ' ด่าน';
+    renderProgress();
     const practice = document.createElement('optgroup');
     practice.label = 'ด่านฝึกและทดลองอิสระ';
     const practical = document.createElement('optgroup');
@@ -1053,8 +1060,9 @@ function startGame() {
   };
   get('change-player').onclick = () => {
     player = '';
+    passed = 0;
     get('player').textContent = '';
-    get('progress').textContent = 'ผ่าน 0 / ' + stageCount + ' ด่าน';
+    renderProgress();
     get('timer').hidden = true;
     get('activity').hidden = true;
     get('stage-picker').hidden = true;

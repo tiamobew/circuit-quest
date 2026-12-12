@@ -453,3 +453,10 @@ footer p + p{margin-top:.2rem}
   main{flex:1;display:flex;flex-direction:column;margin:0;padding-bottom:0}
   main footer,.playing main footer{margin:auto 0 0;padding:.35rem 0 max(.25rem,env(safe-area-inset-bottom));font-size:clamp(.72rem,2.9vw,.84rem);line-height:1.4}
 }
+
+.playing .mission #task{font-size:clamp(1rem,2.7vw,1.12rem);font-weight:750;line-height:1.48;color:#382203}
+.playing #stage-action-title{font-size:1rem}
+.playing #stage-action-text{font-size:.9rem}
+#quiz #question{font-size:clamp(1.2rem,4.3vw,1.45rem);font-weight:850;line-height:1.4;color:#432500}
+#quiz #options button{font-size:1rem;line-height:1.42}
+#progress{white-space:nowrap}
