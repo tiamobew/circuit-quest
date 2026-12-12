@@ -1845,24 +1845,69 @@ function startGame() {
   get('learning-report-button').onclick = () => showLearningReport();
   get('return-learning-report').onclick = () => showLearningReport(true);
   let reportZoom = 100;
+  const reportViewport = get('report-preview-scroll');
+  const reportFingers = new Map();
+  let reportGesture;
   function setReportZoom(zoom) {
-    reportZoom = zoom;
-    get('report-preview-image').style.setProperty('--report-zoom',zoom + '%');
-    get('report-zoom-value').textContent = zoom + '%';
-    get('report-zoom-out').disabled = zoom === 100;
-    get('report-zoom-in').disabled = zoom === 250;
+    reportZoom = Math.max(100,Math.min(250,zoom));
+    get('report-preview-image').style.setProperty('--report-zoom',reportZoom + '%');
+    get('report-zoom-value').textContent = Math.round(reportZoom) + '%';
+    get('report-zoom-out').disabled = reportZoom === 100;
+    get('report-zoom-in').disabled = reportZoom === 250;
   }
+  function reportTouchPosition() {
+    const [first,second] = reportFingers.values();
+    if (!first) return null;
+    if (!second) return first;
+    return {
+      x:(first.x + second.x) / 2,
+      y:(first.y + second.y) / 2,
+      distance:Math.max(1,Math.hypot(first.x - second.x,first.y - second.y))
+    };
+  }
+  function startReportGesture() {
+    const touch = reportTouchPosition();
+    reportGesture = touch && {...touch,zoom:reportZoom,left:reportViewport.scrollLeft,top:reportViewport.scrollTop};
+  }
+  reportViewport.addEventListener('pointerdown',event => {
+    if (event.pointerType !== 'touch' || reportFingers.size >= 2) return;
+    reportViewport.setPointerCapture(event.pointerId);
+    reportFingers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    startReportGesture();
+  });
+  reportViewport.addEventListener('pointermove',event => {
+    if (!reportFingers.has(event.pointerId) || !reportGesture) return;
+    reportFingers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    const touch = reportTouchPosition();
+    if (reportGesture.distance) {
+      setReportZoom(reportGesture.zoom * touch.distance / reportGesture.distance);
+    }
+    const ratio = reportZoom / reportGesture.zoom;
+    const frame = reportViewport.getBoundingClientRect();
+    const left = frame.left + reportViewport.clientLeft;
+    const top = frame.top + reportViewport.clientTop;
+    reportViewport.scrollLeft = (reportGesture.left + reportGesture.x - left) * ratio - (touch.x - left);
+    reportViewport.scrollTop = (reportGesture.top + reportGesture.y - top) * ratio - (touch.y - top);
+  });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    reportViewport.addEventListener(type,event => {
+      if (reportFingers.delete(event.pointerId)) startReportGesture();
+    });
+  }
+  get('report-preview').addEventListener('close',() => {
+    reportFingers.clear();
+    reportGesture = null;
+  });
   get('report-preview-button').onclick = () => {
     if (!learningReport().complete) return;
     get('report-preview-image').src = drawLearningReport().toDataURL('image/png');
     setReportZoom(100);
     get('report-preview').showModal();
-    const viewport = get('report-preview-scroll');
-    viewport.scrollTop = 0;
-    viewport.scrollLeft = 0;
+    reportViewport.scrollTop = 0;
+    reportViewport.scrollLeft = 0;
   };
-  get('report-zoom-out').onclick = () => setReportZoom(Math.max(100,reportZoom - 25));
-  get('report-zoom-in').onclick = () => setReportZoom(Math.min(250,reportZoom + 25));
+  get('report-zoom-out').onclick = () => setReportZoom(reportZoom - 25);
+  get('report-zoom-in').onclick = () => setReportZoom(reportZoom + 25);
   get('report-zoom-fit').onclick = () => setReportZoom(100);
   get('report-png').onclick = () => {
     const link = item('a','');

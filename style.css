@@ -858,3 +858,6 @@ footer p + p{margin-top:.2rem}
 }
 #report-preview-image{display:block;width:var(--report-zoom,100%);max-width:none;height:auto}
 #report-preview #report-exports{margin:0;flex-shrink:0}
+
+#report-preview-scroll{flex:1 1 auto;touch-action:none}
+#report-preview-image{user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
