@@ -1111,7 +1111,19 @@ function startGame() {
   function examComplete() {
     return examPassed.size === examQuestions.length;
   }
-  function examSolutionDiagram(question, step, caption = step.label) {
+  function examSolutionFlow(board, routes, maskId) {
+    const center = index => [index % WIDTH * 48 + 24, Math.floor(index / WIDTH) * 48 + 24];
+    const symbols = board.flatMap((part,index) => {
+      if (!part || (part.kind !== 'battery' && !LOADS.includes(part.kind) && part.kind !== 'graphite')) return [];
+      const [x,y] = center(index);
+      return ['<circle cx="' + x + '" cy="' + y + '" r="' + (part.kind === 'battery' ? 8 : 12) + '" fill="black"/>'];
+    });
+    const paths = routes.map(route => '<polyline points="' + route.map(index => center(index).join(',')).join(' ') + '"/>');
+    return '<svg class="exam-solution-flow" viewBox="0 0 192 144" aria-hidden="true"><defs>' +
+      '<mask id="' + maskId + '"><rect width="192" height="144" fill="white"/>' + symbols.join('') +
+      '</mask></defs><g mask="url(#' + maskId + ')">' + paths.join('') + '</g></svg>';
+  }
+  function examSolutionDiagram(question, step, caption, maskId) {
     const figure = item('figure','');
     figure.className = 'exam-solution';
     const diagram = item('div','');
@@ -1121,9 +1133,9 @@ function startGame() {
     const board = Array.from({length:WIDTH * 3},(_, index) => pattern[index] || null);
     const result = analyze(board,Boolean(step.open),WIDTH);
     const source = board.findIndex(part => part?.kind === 'battery');
+    const routes = result.paths.map(({cells}) => [source,...cells,source]);
     const connections = new Map();
-    for (const {cells} of result.paths) {
-      const route = [source,...cells,source];
+    for (const route of routes) {
       for (let i = 0; i < route.length - 1; i++) {
         const a = route[i], b = route[i + 1];
         if (!connections.has(a)) connections.set(a,new Set());
@@ -1161,6 +1173,7 @@ function startGame() {
         diagram.append(cell);
       }
     }
+    if (routes.length) diagram.insertAdjacentHTML('beforeend',examSolutionFlow(board,routes,maskId));
     figure.append(item('figcaption',caption),diagram);
     return figure;
   }
@@ -1171,13 +1184,13 @@ function startGame() {
     legend.className = 'exam-solution-legend';
     legend.append(item('span','เส้นเขียว · กระแสไหล'),item('span','! สีส้ม · จุดวงจรเปิด'));
     group.append(legend);
-    if (index === 2) group.append(examSolutionDiagram(examQuestions[1],examQuestions[1].steps[1],'ข้อ 2 · มอเตอร์ยังหมุน'));
-    if (index === 5) group.append(examSolutionDiagram(question,question.steps[0],'A และ P ต่ออนุกรม'));
+    if (index === 2) group.append(examSolutionDiagram(examQuestions[1],examQuestions[1].steps[1],'ข้อ 2 · มอเตอร์ยังหมุน','exam-flow-compare-motor'));
+    if (index === 5) group.append(examSolutionDiagram(question,question.steps[0],'A และ P ต่ออนุกรม','exam-flow-compare-brightness'));
     const step = index === 4 ? question.steps[1] : question.steps.at(-1);
     const caption = ['สวิตช์ OFF · หลอด A และ C ยังสว่าง','สวิตช์ OFF · หลอด A และมอเตอร์ยังทำงาน',
       'ข้อ 3 · มอเตอร์หยุด','ไม้ตัดแขนงหลอด A','ถอดหลอด A · กระแสหยุดทั้งวงจร',
       'P ดวงเดียว · สว่างกว่า'][index];
-    group.append(examSolutionDiagram(question,step,caption));
+    group.append(examSolutionDiagram(question,step,caption,'exam-flow-' + index));
     return group;
   }
   function showExamSummary(lastAnswer = '') {

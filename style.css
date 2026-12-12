@@ -673,3 +673,12 @@ footer p + p{margin-top:.2rem}
 .exam-solution-cell.exam-circuit-break{color:#a6460a;background:#ffedd3;outline:2px dashed #b65316;outline-offset:-3px;border-radius:8px}
 .exam-circuit-break>.symbol>path{stroke:currentColor;stroke-width:2.7;fill:none;stroke-linecap:round}
 #exam-summary-list .exam-break-label{position:absolute;top:4px;right:4px;margin:0;padding:0 .26rem;border-radius:4px;background:#a6460a;color:#fff}
+
+.exam-solution-grid{position:relative}
+.exam-solution-flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.exam-solution-flow polyline{
+  fill:none;stroke:#e7ff8b;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:5 28;filter:drop-shadow(0 0 1.5px #108c58);animation:exam-current-flow 1.35s linear infinite
+}
+@keyframes exam-current-flow{to{stroke-dashoffset:-66}}
+@media(prefers-reduced-motion:reduce){.exam-solution-flow{display:none}}
