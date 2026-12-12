@@ -1847,7 +1847,7 @@ function startGame() {
   let reportZoom = 100;
   const reportViewport = get('report-preview-scroll');
   const reportFingers = new Map();
-  let reportGesture;
+  let reportGesture, reportTapStart, previousReportTap;
   function setReportZoom(zoom) {
     reportZoom = Math.max(100,Math.min(250,zoom));
     get('report-preview-image').style.setProperty('--report-zoom',reportZoom + '%');
@@ -1869,14 +1869,51 @@ function startGame() {
     const touch = reportTouchPosition();
     reportGesture = touch && {...touch,zoom:reportZoom,left:reportViewport.scrollLeft,top:reportViewport.scrollTop};
   }
+  function finishReportTap(event) {
+    if (reportTapStart?.id !== event.pointerId) return;
+    const start = reportTapStart;
+    reportTapStart = null;
+    const now = performance.now();
+    if (now - start.time > 300 || Math.hypot(event.clientX - start.x,event.clientY - start.y) > 10) {
+      previousReportTap = null;
+      return;
+    }
+    const last = previousReportTap;
+    if (!last || now - last.time > 350 || Math.hypot(event.clientX - last.x,event.clientY - last.y) > 32) {
+      previousReportTap = {x:event.clientX,y:event.clientY,time:now};
+      return;
+    }
+    previousReportTap = null;
+    const frame = reportViewport.getBoundingClientRect();
+    const x = event.clientX - frame.left - reportViewport.clientLeft;
+    const y = event.clientY - frame.top - reportViewport.clientTop;
+    const oldZoom = reportZoom;
+    const left = reportViewport.scrollLeft;
+    const top = reportViewport.scrollTop;
+    setReportZoom(oldZoom === 100 ? 200 : 100);
+    const ratio = reportZoom / oldZoom;
+    reportViewport.scrollLeft = (left + x) * ratio - x;
+    reportViewport.scrollTop = (top + y) * ratio - y;
+  }
   reportViewport.addEventListener('pointerdown',event => {
     if (event.pointerType !== 'touch' || reportFingers.size >= 2) return;
+    if (reportFingers.size === 0 && event.target === get('report-preview-image')) {
+      reportTapStart = {id:event.pointerId,x:event.clientX,y:event.clientY,time:performance.now()};
+    } else {
+      reportTapStart = null;
+      previousReportTap = null;
+    }
     reportViewport.setPointerCapture(event.pointerId);
     reportFingers.set(event.pointerId,{x:event.clientX,y:event.clientY});
     startReportGesture();
   });
   reportViewport.addEventListener('pointermove',event => {
     if (!reportFingers.has(event.pointerId) || !reportGesture) return;
+    if (reportTapStart?.id === event.pointerId &&
+        Math.hypot(event.clientX - reportTapStart.x,event.clientY - reportTapStart.y) > 10) {
+      reportTapStart = null;
+      previousReportTap = null;
+    }
     reportFingers.set(event.pointerId,{x:event.clientX,y:event.clientY});
     const touch = reportTouchPosition();
     if (reportGesture.distance) {
@@ -1891,12 +1928,20 @@ function startGame() {
   });
   for (const type of ['pointerup','pointercancel','lostpointercapture']) {
     reportViewport.addEventListener(type,event => {
-      if (reportFingers.delete(event.pointerId)) startReportGesture();
+      if (!reportFingers.delete(event.pointerId)) return;
+      if (type === 'pointerup') finishReportTap(event);
+      else {
+        reportTapStart = null;
+        previousReportTap = null;
+      }
+      startReportGesture();
     });
   }
   get('report-preview').addEventListener('close',() => {
     reportFingers.clear();
     reportGesture = null;
+    reportTapStart = null;
+    previousReportTap = null;
   });
   get('report-preview-button').onclick = () => {
     if (!learningReport().complete) return;
