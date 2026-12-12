@@ -447,3 +447,9 @@ footer p + p{margin-top:.2rem}
 @media(max-width:760px){
   .playing #circuit-tools{grid-template-columns:1.28fr .72fr .94fr 1fr 1.1fr}
 }
+
+@media screen{
+  body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  main{flex:1;display:flex;flex-direction:column;margin:0;padding-bottom:0}
+  main footer,.playing main footer{margin:auto 0 0;padding:.35rem 0 max(.25rem,env(safe-area-inset-bottom));font-size:clamp(.72rem,2.9vw,.84rem);line-height:1.4}
+}

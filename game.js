@@ -1076,6 +1076,7 @@ function startGame() {
   });
   setInterval(updateTimer, 250);
   const header = document.querySelector('.top');
+  const footer = document.querySelector('footer');
   const positionStickyPalette = () => document.documentElement.style.setProperty('--game-header', header.offsetHeight + 'px');
   positionStickyPalette();
   new ResizeObserver(positionStickyPalette).observe(header);
@@ -1087,7 +1088,7 @@ function startGame() {
     const gap = parseFloat(style.rowGap) || 0;
     const edges = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
     const top = element.getBoundingClientRect().top + window.scrollY;
-    const height = window.innerHeight - top - 24;
+    const height = window.innerHeight - top - footer.offsetHeight - get('result').offsetHeight - 12;
     const width = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const horizontalLimit = Math.floor((width - (columns - 1) * (parseFloat(style.columnGap) || 0)) / columns);
     const next = Math.max(16, Math.min(64, horizontalLimit,
@@ -1103,5 +1104,6 @@ function startGame() {
   }
   const fitObserver = new ResizeObserver(scheduleBoardFit);
   for (const id of ['activity','placement-help','stage-picker']) fitObserver.observe(get(id));
+  fitObserver.observe(footer);
   window.addEventListener('resize',scheduleBoardFit);
 }
