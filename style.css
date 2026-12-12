@@ -822,3 +822,15 @@ footer p + p{margin-top:.2rem}
   color:#fff;background:#126645;border:2px solid #09472f
 }
 #report-exports button:focus-visible{outline:3px solid #194891;outline-offset:2px}
+
+#learning-report-date{margin:.3rem 0;color:#2d5348;font-size:.9rem;font-weight:650}
+#learning-report-print{display:none}
+@page learning-sheet{size:A4 portrait;margin:8mm}
+@media print{
+  body[data-print=learning-report]{display:block;margin:0;min-height:0}
+  body[data-print=learning-report] > :not(#learning-report-print){display:none!important}
+  body[data-print=learning-report] .review-dialog::backdrop{display:none}
+  body[data-print=learning-report] #learning-report-print{
+    display:block;page:learning-sheet;width:100%;height:auto;break-inside:avoid;print-color-adjust:exact
+  }
+}

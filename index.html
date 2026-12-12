@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=56">
-<script src="game.js?v=56" defer></script>
+<link rel="stylesheet" href="style.css?v=57">
+<script src="game.js?v=57" defer></script>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ <div id="brand-buddy"></div></div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
@@ -116,6 +116,7 @@
 <footer><p>วงจรในเกมเป็นการจำลองเพื่อการเรียนรู้ · <a href="https://www.niets.or.th/th/catalog/view/630">คลังข้อสอบ O-NET ของ สทศ.</a></p><p class="design-credit">ผู้ออกแบบระบบ ครูโสภิตรา จิตชู (<a href="mailto:Tiamobew@gmail.com">Tiamobew@gmail.com</a>)</p></footer>
 </main>
 <canvas id="certificate-print" width="1800" height="1200" aria-hidden="true"></canvas>
+<canvas id="learning-report-print" width="1000" height="1414" aria-hidden="true"></canvas>
 <dialog id="question-dialog" aria-labelledby="question">
 <div class="question-banner">⚡ ต่อวงจรสำเร็จ!</div>
 </dialog>
@@ -129,6 +130,7 @@
 <dialog id="learning-report" class="review-dialog" aria-labelledby="learning-report-title">
 <h2 id="learning-report-title" tabindex="-1">ผลการเรียน เมืองจิ๋ว พลังไฟ</h2>
 <p id="learning-report-score"></p>
+<p id="learning-report-date" hidden></p>
 <p id="learning-report-complete" role="status" hidden>✓ ผ่านครบแล้ว</p>
 <div id="report-exports" hidden><button id="report-png" type="button">บันทึกผลเป็น PNG</button><button id="report-pdf" type="button">พิมพ์หรือบันทึกผลเป็น PDF</button></div>
 <div id="learning-report-list"></div>
