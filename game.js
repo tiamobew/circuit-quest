@@ -382,7 +382,7 @@ function startGame() {
   let examPassed = new Set();
   let trials = new Map();
   let testPending = true;
-  let passed = 0;
+  let practicePassed = new Set();
   let player = '', startedAt = 0, completedAt = 0, legacyPassed = 0, muted = false, audio;
   let matched = new Set();
   const progressByName = new Map();
@@ -399,7 +399,7 @@ function startGame() {
     return element;
   };
   function save() {
-    const progress = {passed, startedAt, completedAt, assessedQuiz:[...assessmentPassed], materialsPassed, exams:[...examPassed]};
+    const progress = {passed:practicePassed.size, practice:[...practicePassed], startedAt, completedAt, assessedQuiz:[...assessmentPassed], materialsPassed, exams:[...examPassed]};
     progressByName.set(player, progress);
     try { localStorage.setItem('circuit-quest-v3:' + player, JSON.stringify(progress)); }
     catch { /* Progress remains available while the page is open. */ }
@@ -446,18 +446,39 @@ function startGame() {
       angle * 90 + ' 24 24)" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="' +
       path + '"/>' + extra + '</g></svg>';
   }
+  function activityPassed(stage,index) {
+    if (stage.goal === 'exam') return examPassed.has(stage.index);
+    if (stage.goal === 'assessment') return assessmentPassed.has(stage.index);
+    if (stage.goal === 'materials') return materialsPassed;
+    return practicePassed.has(index);
+  }
+  function nextPracticeIndex() {
+    return stages.findIndex((_,index) => index < stageCount && !practicePassed.has(index));
+  }
+  function recordPracticePass(index) {
+    if (practicePassed.has(index)) return;
+    practicePassed.add(index);
+    if (practicePassed.size === stageCount) {
+      completedAt = Date.now();
+      get('next').setAttribute('data-award-next','');
+      get('next').textContent = 'ไปรับใบประกาศ';
+    }
+    save();
+    updateTimer();
+  }
   function renderProgress() {
+    const passed = practicePassed.size;
     const remaining = Math.round(100 * (stageCount - passed) / stageCount);
     const percent = 100 - remaining;
     const label = passed === stageCount ? 'ครบ ' + stageCount + '/' + stageCount + ' ด่าน' :
-      passed ? 'ผ่านถึงด่าน ' + passed + '/' + stageCount : 'ผ่าน 0/' + stageCount + ' ด่าน';
+      'ผ่าน ' + passed + '/' + stageCount + ' ด่าน';
     get('progress').textContent = label + ' · ทำแล้ว ' + percent + '% · เหลือ ' + remaining + '%';
     get('progress-meter').max = stageCount;
     get('progress-meter').value = passed;
     get('progress-meter').dataset.band = percent === 100 ? 'complete' :
       percent >= 67 ? 'advanced' : percent >= 34 ? 'middle' : 'early';
     get('award').hidden = passed !== stageCount;
-    get('progress').title = passed ? 'ด่านล่าสุดที่ผ่าน: ' + stages[passed - 1].title : '';
+    get('progress').title = passed ? 'ด่านที่ผ่านแล้ว: ' + [...practicePassed].sort((a,b) => a-b).map(index => index+1).join(', ') : '';
   }
   function renderNav() {
     renderProgress();
@@ -470,11 +491,10 @@ function startGame() {
     stages.forEach((stage, index) => {
       const exam = stage.goal === 'exam';
       const assessment = stage.goal === 'assessment';
-      const completed = exam ? examPassed.has(stage.index) : assessment ? assessmentPassed.has(stage.index) : stage.goal === 'materials' ? materialsPassed : index < passed;
+      const completed = activityPassed(stage,index);
       const prefix = exam ? 'ตะลุยข้อ ' + (stage.index + 1) : assessment ? 'ข้อ ' + (stage.index + 1) : index < stageCount ? 'ด่าน ' + (index + 1) : '';
       const option = item('option',(completed ? '✓ ' : '') + (prefix ? prefix + ' · ' : '') + stage.title);
       option.value = index;
-      option.disabled = index < stageCount && index > passed;
       (exam ? examGroup : assessment ? practical : practice).append(option);
     });
     get('stage-select').replaceChildren(practice,practical,examGroup);
@@ -894,11 +914,10 @@ function startGame() {
     get('feedback').textContent = 'ถูกต้อง! ' + explanation;
     buddy('happy', explanation);
     if (matched.size === matches.length) {
-      if (passed === 0) {
-        passed = legacyPassed + 1;
-        if (passed === stageCount) completedAt = Date.now();
-        save();
-        updateTimer();
+      if (!practicePassed.has(0)) {
+        for (let index = 1; index <= legacyPassed; index++) practicePassed.add(index);
+        legacyPassed = 0;
+        recordPracticePass(0);
       }
       showStagePassed('จับคู่ถูกครบทั้ง ' + matches.length + ' ภาพ');
       renderNav();
@@ -959,7 +978,7 @@ function startGame() {
     result = null;
     get('power').textContent = 'ยังไม่ทดสอบ';
     get('result').textContent = '';
-    if (current >= passed || !get('quiz').hidden || get('next').hasAttribute('data-stage-next')) {
+    if (!activityPassed(currentStage(),current) || !get('quiz').hidden || get('next').hasAttribute('data-stage-next')) {
       hideQuestion();
       get('feedback').textContent = '';
       get('feedback').removeAttribute('data-tone');
@@ -1025,7 +1044,8 @@ function startGame() {
     get('title').textContent = stage.title;
     for (const key of ['task','lesson','hint']) get(key).textContent = stage[key] || '';
     hideQuestion();
-    get('feedback').textContent = index < passed ? 'ผ่านด่านนี้แล้ว เล่นซ้ำได้' : '';
+    get('next').removeAttribute('data-award-next');
+    get('feedback').textContent = activityPassed(stage,index) ? 'ผ่านด่านนี้แล้ว เล่นซ้ำได้' : '';
     get('feedback').removeAttribute('data-tone');
     get('next').hidden = true;
     get('next').textContent = assessment && stage.index === assessments.length - 1 ? 'ไปตะลุยข้อสอบ' :
@@ -1654,18 +1674,14 @@ function startGame() {
       get('next').textContent = 'ดูผลการเรียน';
       save();
     }
-    if (current === passed) {
-      passed++;
-      if (passed === stageCount) completedAt = Date.now();
-      save();
-      updateTimer();
-    }
+    if (current < stageCount) recordPracticePass(current);
+    if (current === stageCount - 1 && practicePassed.size < stageCount) get('next').textContent = 'ไปด่านที่ยังไม่ผ่าน';
     [...get('options').children].forEach(option => { option.disabled = true; });
     button.dataset.tone = 'right';
     if (exam && examComplete()) get('next').textContent = 'ดูสรุปผล';
     showStagePassed(stage.explain,exam ? 'ตอบถูก' : 'ผ่านด่านแล้ว');
     buddy('happy', exam && examComplete() ? 'เก่งมาก! ตะลุยข้อสอบครบทั้งหกข้อแล้ว' :
-      passed === stageCount ? 'เก่งมาก! ผ่านครบทุกด่านแล้ว' : 'ติ๊ง! ตอบถูกแล้ว');
+      practicePassed.size === stageCount ? 'เก่งมาก! ผ่านครบทุกด่านแล้ว' : 'ติ๊ง! ตอบถูกแล้ว');
     renderNav();
     if (exam && !previouslyComplete && examComplete()) {
       presentQuestion(false);
@@ -1690,23 +1706,57 @@ function startGame() {
       }
       return;
     }
-    if (current === stageCount - 1) {
+    if (get('next').hasAttribute('data-award-next') ||
+        (current === stageCount - 1 && practicePassed.size === stageCount)) {
       hideQuestion();
       get('make-award').focus();
       get('make-award').click();
+    } else {
+      load(current === stageCount - 1 ? nextPracticeIndex() : current + 1);
+      window.scrollTo(0,0);
     }
-    else { load(current + 1); window.scrollTo(0,0); }
   };
   function learningRows() {
-    return [['ด่านฝึก',passed,stageCount],['ทดลองตัวนำและฉนวน',Number(materialsPassed),1],
+    return [['ด่านฝึก',practicePassed.size,stageCount],['ทดลองตัวนำและฉนวน',Number(materialsPassed),1],
       ['ทดสอบภาคปฏิบัติ',assessmentPassed.size,assessments.length],['ตะลุยข้อสอบ',examPassed.size,examQuestions.length]];
   }
   function showLearningReport() {
     const rows = learningRows();
     const total = rows.reduce((sum,row) => sum + row[2],0);
     const points = rows.reduce((sum,row) => sum + row[1],0);
-    get('learning-report-score').textContent = player + ' · คะแนนกิจกรรม ' + points + ' / ' + total;
-    get('learning-report-list').replaceChildren(...rows.map(([title,score,max]) => item('li',title + ' · ' + score + ' / ' + max)));
+    get('learning-report-score').textContent = player + ' · คะแนนกิจกรรม ' + points + ' / ' + total + ' · เหลือ ' + (total - points) + ' กิจกรรม';
+    const groups = ['practice','materials','assessment','exam'];
+    get('learning-report-list').replaceChildren(...rows.map(([title,score,max],group) => {
+      const section = item('section','');
+      section.className = 'learning-report-group';
+      const heading = item('h3',title + ' · ' + score + ' / ' + max);
+      const list = item('ul','');
+      stages.forEach((stage,index) => {
+        if ((index < stageCount ? 'practice' : stage.goal) !== groups[group]) return;
+        const complete = activityPassed(stage,index);
+        const row = item('li','');
+        row.className = 'learning-activity';
+        const title = item('strong',stage.title);
+        const status = item('span',complete ? '✓ ผ่านแล้ว' : 'ยังไม่ผ่าน');
+        status.className = complete ? 'learning-status complete' : 'learning-status';
+        row.append(title,status);
+        if (!complete) {
+          const open = item('button','ไปทำกิจกรรม');
+          open.type = 'button';
+          open.setAttribute('aria-label','ไปทำกิจกรรม ' + stage.title);
+          open.onclick = () => {
+            get('learning-report').close();
+            load(index);
+            window.scrollTo(0,0);
+            get('stage-select').focus({preventScroll:true});
+          };
+          row.append(open);
+        }
+        list.append(row);
+      });
+      section.append(heading,list);
+      return section;
+    }));
     get('report-exports').hidden = points !== total;
     get('learning-report').showModal();
   }
@@ -1882,7 +1932,7 @@ function startGame() {
       ' ด่าน วันที่ ' + date + ' ลงนาม นางโสภิตรา จิตชู' + (mascotReady ? ' พร้อมภาพน้องวงจร' : ''));
   }
   get('make-award').onclick = async () => {
-    if (!player || passed !== stageCount) return;
+    if (!player || practicePassed.size !== stageCount) return;
     const name = player;
     const date = new Date(completedAt).toLocaleDateString('th-TH',{dateStyle:'long',timeZone:'Asia/Bangkok'});
     const elapsed = formatTime(completedAt - startedAt);
@@ -1953,14 +2003,17 @@ function startGame() {
       }
     }
     catch { /* Continue with in-memory progress. */ }
-    passed = Number.isInteger(saved?.passed) ? Math.max(0, Math.min(stageCount,saved.passed)) : 0;
+    const previousCount = Number.isInteger(saved?.passed) ? Math.max(0,Math.min(stageCount,saved.passed)) : 0;
+    practicePassed = new Set(Array.isArray(saved?.practice) ?
+      saved.practice.filter(index => Number.isInteger(index) && index >= 0 && index < stageCount) :
+      Array.from({length:previousCount},(_,index) => index));
     materialsPassed = Boolean(saved?.materialsPassed);
     assessmentPassed = new Set(Array.isArray(saved?.assessedQuiz) ?
       saved.assessedQuiz.filter(index => Number.isInteger(index) && index >= 0 && index < assessments.length) : []);
     examPassed = new Set(Array.isArray(saved?.exams) ? saved.exams.filter(index =>
       Number.isInteger(index) && index >= 0 && index < examQuestions.length) : []);
     startedAt = saved?.startedAt || Date.now();
-    completedAt = passed === stageCount ? saved?.completedAt || Date.now() : 0;
+    completedAt = practicePassed.size === stageCount ? saved?.completedAt || Date.now() : 0;
     save();
     updateTimer();
     get('player').textContent = player;
@@ -1971,13 +2024,14 @@ function startGame() {
     get('activity').hidden = false;
     document.body.classList.add('playing');
     get('brand-buddy').append(get('buddy'));
-    load(Math.min(passed, stageCount - 1));
+    const firstPending = nextPracticeIndex();
+    load(firstPending >= 0 ? firstPending : stageCount - 1);
     window.scrollTo(0,0);
     get('stage-select').focus({preventScroll:true});
   };
   get('change-player').onclick = () => {
     player = '';
-    passed = 0;
+    practicePassed = new Set();
     get('player').textContent = '';
     renderProgress();
     get('timer').hidden = true;
