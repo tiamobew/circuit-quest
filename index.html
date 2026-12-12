@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=53">
-<script src="game.js?v=53" defer></script>
+<link rel="stylesheet" href="style.css?v=54">
+<script src="game.js?v=54" defer></script>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ <div id="brand-buddy"></div></div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
@@ -72,7 +72,10 @@
 <button id="close-question" type="button" hidden>ดูกระดาน</button>
 <section id="quiz" aria-labelledby="question" hidden><h3 id="question"></h3><div id="options"></div></section>
 <p id="feedback" role="status"></p>
+<div id="stage-result-actions">
 <button id="next" class="primary" hidden>ไปด่านถัดไป</button>
+<button id="return-learning-report" type="button">กลับไปหน้าผลการเรียน</button>
+</div>
 </div>
 </div>
 </section>
@@ -124,7 +127,7 @@
 <form method="dialog"><button type="submit" autofocus>ปิดสรุปผล</button></form>
 </dialog>
 <dialog id="learning-report" class="review-dialog" aria-labelledby="learning-report-title">
-<h2 id="learning-report-title">ผลการเรียน เมืองจิ๋ว พลังไฟ</h2>
+<h2 id="learning-report-title" tabindex="-1">ผลการเรียน เมืองจิ๋ว พลังไฟ</h2>
 <p id="learning-report-score"></p><div id="learning-report-list"></div>
 <div id="report-exports" hidden><button id="report-png" type="button">บันทึกผลเป็น PNG</button><button id="report-pdf" type="button">พิมพ์หรือบันทึกผลเป็น PDF</button></div>
 <form method="dialog"><button>ปิด</button></form>

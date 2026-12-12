@@ -788,3 +788,14 @@ footer p + p{margin-top:.2rem}
   color:white;background:#176c50;border-color:#0b4a36;font-weight:800
 }
 .learning-activity button:focus-visible{outline:3px solid #2654a0;outline-offset:1px}
+
+#stage-result-actions:has(#next[data-stage-next]:not([hidden])){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin-top:.45rem
+}
+#stage-result-actions #next[data-stage-next]{margin:0;padding:.35rem .45rem;line-height:1.35}
+#return-learning-report{display:none}
+#next[data-stage-next]:not([hidden])+#return-learning-report{
+  display:block;min-height:46px;padding:.35rem .45rem;line-height:1.35;
+  color:#13563e;background:#e6f5ed;border-color:#639980;font-weight:800
+}
+#return-learning-report:focus-visible{outline:3px solid #234c9a;outline-offset:2px}

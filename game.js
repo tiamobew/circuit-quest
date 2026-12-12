@@ -1644,7 +1644,7 @@ function startGame() {
     if (hasNext) {
       next.setAttribute('data-stage-next','');
       next.focus({preventScroll:true});
-      next.scrollIntoView({block:'nearest'});
+      get('stage-result-actions').scrollIntoView({block:'nearest'});
     }
   }
   function checkAnswer(answer, button) {
@@ -1720,7 +1720,7 @@ function startGame() {
     return [['ด่านฝึก',practicePassed.size,stageCount],['ทดลองตัวนำและฉนวน',Number(materialsPassed),1],
       ['ทดสอบภาคปฏิบัติ',assessmentPassed.size,assessments.length],['ตะลุยข้อสอบ',examPassed.size,examQuestions.length]];
   }
-  function showLearningReport() {
+  function showLearningReport(jumpToPending = false) {
     const rows = learningRows();
     const total = rows.reduce((sum,row) => sum + row[2],0);
     const points = rows.reduce((sum,row) => sum + row[1],0);
@@ -1758,7 +1758,17 @@ function startGame() {
       return section;
     }));
     get('report-exports').hidden = points !== total;
-    get('learning-report').showModal();
+    const dialog = get('learning-report');
+    dialog.showModal();
+    const next = jumpToPending && dialog.querySelector('.learning-activity button');
+    if (next) {
+      const row = next.closest('.learning-activity');
+      dialog.scrollTop += row.getBoundingClientRect().top - dialog.getBoundingClientRect().top - 12;
+      next.focus({preventScroll:true});
+    } else {
+      dialog.scrollTop = 0;
+      get('learning-report-title').focus({preventScroll:true});
+    }
   }
   function drawLearningReport() {
     const canvas = get('certificate-print');
@@ -1777,7 +1787,8 @@ function startGame() {
     learningRows().forEach(([title,score,max],index) => ink.fillText(title + ' · ' + score + ' / ' + max,125,506 + index * 110,1550));
     return canvas;
   }
-  get('learning-report-button').onclick = showLearningReport;
+  get('learning-report-button').onclick = () => showLearningReport();
+  get('return-learning-report').onclick = () => showLearningReport(true);
   get('report-png').onclick = () => {
     const link = item('a','');
     link.download = 'ผลการเรียน-เมืองจิ๋วพลังไฟ.png';
