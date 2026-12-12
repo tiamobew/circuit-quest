@@ -1943,8 +1943,10 @@ function startGame() {
     reportTapStart = null;
     previousReportTap = null;
   });
+  const reportImageFilename = 'ผลการเรียน-เมืองจิ๋วพลังไฟ.png';
   get('report-preview-button').onclick = () => {
     if (!learningReport().complete) return;
+    get('report-share-status').textContent = '';
     get('report-preview-image').src = drawLearningReport().toDataURL('image/png');
     setReportZoom(100);
     get('report-preview').showModal();
@@ -1956,11 +1958,38 @@ function startGame() {
   get('report-zoom-fit').onclick = () => setReportZoom(100);
   get('report-png').onclick = () => {
     const link = item('a','');
-    link.download = 'ผลการเรียน-เมืองจิ๋วพลังไฟ.png';
-    link.href = drawLearningReport().toDataURL('image/png');
+    link.download = reportImageFilename;
+    link.href = get('report-preview-image').src;
     document.body.append(link);
     link.click();
     link.remove();
+  };
+  get('report-share').onclick = async () => {
+    const button = get('report-share');
+    const status = get('report-share-status');
+    const fallback = 'กดบันทึกผลเป็น PNG แล้วแนบภาพในแชต LINE ของครู';
+    status.textContent = '';
+    if (!navigator.share || !navigator.canShare) {
+      status.textContent = fallback;
+      return;
+    }
+    try {
+      const dataUrl = get('report-preview-image').src;
+      const encoded = dataUrl.slice(dataUrl.indexOf(',') + 1);
+      const bytes = Uint8Array.from(atob(encoded),character => character.charCodeAt(0));
+      const file = new File([bytes],reportImageFilename,{type:'image/png'});
+      const data = {files:[file]};
+      if (!navigator.canShare(data)) {
+        status.textContent = fallback;
+        return;
+      }
+      button.disabled = true;
+      await navigator.share(data);
+    } catch (error) {
+      if (error.name !== 'AbortError') status.textContent = fallback;
+    } finally {
+      button.disabled = false;
+    }
   };
   get('report-pdf').onclick = () => {
     drawLearningReport();

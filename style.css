@@ -864,3 +864,8 @@ footer p + p{margin-top:.2rem}
 
 .report-touch-hint{display:none;margin:0;color:#345b4e;font-size:.8rem}
 @media(pointer:coarse){.report-touch-hint{display:block}}
+
+#report-preview #report-exports{grid-template-columns:repeat(3,minmax(0,1fr))}
+#report-exports #report-share{background:#075e3c;border-color:#063d29}
+#report-share-status{flex-shrink:0;margin:0;color:#244e40;font-size:.83rem;font-weight:700}
+#report-share-status:empty{display:none}
