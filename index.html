@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=23">
-<script src="game.js?v=23" defer></script>
+<link rel="stylesheet" href="style.css?v=24">
+<script src="game.js?v=24" defer></script>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ <div id="brand-buddy"></div></div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
@@ -92,7 +92,13 @@
 </section>
 </div>
 </div>
-<section class="panel certificate" id="certificate" hidden><div aria-hidden="true">⚡</div><h2>ใบประกาศนักต่อวงจร</h2><p>มอบให้</p><p id="recipient"></p><p>ผ่านภารกิจเมืองจิ๋ว พลังไฟ ครบทั้ง 9 ด่าน</p><p id="awarded-time"></p><p id="awarded-date"></p><button data-print="certificate">พิมพ์หรือบันทึกเป็น PDF</button></section>
+<section class="panel certificate" id="certificate" aria-label="ใบประกาศนักต่อวงจร" hidden>
+<canvas id="certificate-art" width="1800" height="1200" role="img"></canvas>
+<div class="certificate-actions">
+<button id="save-certificate" class="primary" type="button">บันทึกเป็นรูปภาพ (PNG)</button>
+<button data-print="certificate" type="button">พิมพ์หรือบันทึกเป็น PDF</button>
+</div>
+</section>
 <footer><p>วงจรในเกมเป็นการจำลองเพื่อการเรียนรู้ · <a href="https://www.niets.or.th/th/catalog/view/630">คลังข้อสอบ O-NET ของ สทศ.</a></p><p class="design-credit">ผู้ออกแบบระบบ ครูโสภิตรา จิตชู (<a href="mailto:Tiamobew@gmail.com">Tiamobew@gmail.com</a>)</p></footer>
 </main>
 </body>

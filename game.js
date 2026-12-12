@@ -999,15 +999,95 @@ function startGame() {
     }
     else { load(current === 0 ? Math.max(1, passed) : current + 1); window.scrollTo(0,0); }
   };
-  get('make-award').onclick = () => {
+  const certificate = get('certificate-art');
+  function drawCertificate(name, date, elapsed) {
+    const ink = certificate.getContext('2d');
+    const {width,height} = certificate;
+    const navy = '#173554';
+    const gold = '#c99a43';
+    const paper = ink.createLinearGradient(0,0,width,height);
+    paper.addColorStop(0,'#fffdf5');
+    paper.addColorStop(.65,'#f5faf8');
+    paper.addColorStop(1,'#e1f1ee');
+    ink.fillStyle = paper;
+    ink.fillRect(0,0,width,height);
+    ink.lineWidth = 5;
+    ink.strokeStyle = navy;
+    ink.strokeRect(35,35,width - 70,height - 70);
+    ink.lineWidth = 2;
+    ink.strokeStyle = gold;
+    ink.strokeRect(53,53,width - 106,height - 106);
+    for (const [x,y,sx,sy] of [[78,78,1,1],[1722,78,-1,1],[78,1122,1,-1],[1722,1122,-1,-1]]) {
+      ink.save();
+      ink.translate(x,y);
+      ink.scale(sx,sy);
+      ink.beginPath();
+      ink.moveTo(0,105);
+      ink.lineTo(0,35);
+      ink.lineTo(35,0);
+      ink.lineTo(105,0);
+      ink.stroke();
+      ink.restore();
+    }
+    ink.fillStyle = navy;
+    ink.beginPath();
+    ink.arc(width / 2,190,76,0,2 * Math.PI);
+    ink.fill();
+    ink.fillStyle = '#ffdb79';
+    ink.beginPath();
+    ink.moveTo(912,128);
+    ink.lineTo(858,198);
+    ink.lineTo(893,198);
+    ink.lineTo(883,250);
+    ink.lineTo(940,177);
+    ink.lineTo(904,177);
+    ink.closePath();
+    ink.fill();
+    ink.textAlign = 'center';
+    ink.textBaseline = 'middle';
+    const line = (value, y, size, weight, color = navy, limit = 1520) => {
+      ink.fillStyle = color;
+      ink.font = weight + ' ' + size + 'px "Noto Sans Thai", sans-serif';
+      const actual = ink.measureText(value).width;
+      if (actual > limit) ink.font = weight + ' ' + Math.floor(size * limit / actual) + 'px "Noto Sans Thai", sans-serif';
+      ink.fillText(value,width / 2,y,limit);
+    };
+    line('เมืองจิ๋ว พลังไฟ',304,39,750,'#216455');
+    line('ใบประกาศนักต่อวงจร',406,86,850);
+    line('ขอมอบใบประกาศฉบับนี้ให้แก่',513,36,500);
+    line(name,633,94,850,'#176852',1480);
+    ink.beginPath();
+    ink.moveTo(260,709);
+    ink.lineTo(1540,709);
+    ink.stroke();
+    line('ผ่านกิจกรรมต่อวงจรไฟฟ้าครบทั้ง ' + stageCount + ' ด่าน',778,44,750);
+    line('วันที่ผ่านครบ ' + date,855,38,650);
+    line('เวลาที่ใช้ ' + elapsed + ' นาที:วินาที',916,29,500);
+    line('ครูโสภิตรา จิตชู',1014,42,750);
+    line('ผู้ออกแบบระบบ',1070,27,500,'#216455');
+    certificate.setAttribute('aria-label','ใบประกาศนักต่อวงจร มอบให้ ' + name + ' ผ่านครบ ' + stageCount +
+      ' ด่าน วันที่ ' + date + ' ผู้ออกแบบระบบ ครูโสภิตรา จิตชู');
+  }
+  get('make-award').onclick = async () => {
     if (!player || passed !== stageCount) return;
-    get('recipient').textContent = player;
-    get('awarded-time').textContent = 'เวลาที่ใช้ ' + formatTime(completedAt - startedAt) + ' นาที:วินาที';
-    get('awarded-date').textContent = new Date(completedAt).toLocaleDateString('th-TH', {
-      dateStyle:'long', timeZone:'Asia/Bangkok'
-    });
+    const name = player;
+    const date = new Date(completedAt).toLocaleDateString('th-TH',{dateStyle:'long',timeZone:'Asia/Bangkok'});
+    const elapsed = formatTime(completedAt - startedAt);
+    drawCertificate(name,date,elapsed);
     get('certificate').hidden = false;
     get('certificate').scrollIntoView({block:'center'});
+    if (document.fonts) {
+      await document.fonts.ready;
+      if (player === name && !get('certificate').hidden) drawCertificate(name,date,elapsed);
+    }
+  };
+  get('save-certificate').onclick = () => {
+    const link = item('a','');
+    link.download = 'ใบประกาศ-เมืองจิ๋วพลังไฟ.png';
+    link.href = certificate.toDataURL('image/png');
+    document.body.append(link);
+    link.click();
+    link.remove();
   };
   function renderSound() {
     get('sound').textContent = muted ? '🔇 เปิดเสียง' : '🔊 ปิดเสียง';

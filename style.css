@@ -481,3 +481,8 @@ footer p + p{margin-top:.2rem}
 #progress-meter::-moz-progress-bar{background:var(--meter-fill)}
 .stage-progress #award{display:flex;align-items:center;flex-wrap:wrap;gap:.24rem .48rem;margin:2px 0 0;font-size:.78rem;color:#135b3b}
 .stage-progress #award .primary{margin:0;padding:.15rem .48rem;min-height:29px;font-size:.76rem;background:#15784c;border-color:#15784c;box-shadow:0 2px #0c5936}
+
+.certificate{width:min(100%,960px);align-self:center;margin:1rem auto;padding:clamp(.35rem,2vw,1rem);border:1px solid #b7cddd;background:#fff;box-shadow:0 5px 16px #15365317}
+#certificate-art{display:block;width:100%;height:auto;border-radius:6px}
+.certificate-actions{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
+@media print{body[data-print=certificate] .certificate{width:100%;margin:0;border:0;padding:0;box-shadow:none}body[data-print=certificate] .certificate-actions{display:none}}
