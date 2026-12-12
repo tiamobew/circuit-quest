@@ -722,3 +722,16 @@ footer p + p{margin-top:.2rem}
 }
 .exam-solution[data-brightness=series] .exam-solution-flow polyline{animation-duration:2.3s}
 .exam-solution[data-brightness=single] .exam-solution-flow polyline{animation-duration:1.15s}
+
+#exam-summary .exam-material-toggle{
+  width:100%;min-height:0;padding:0;border:2px solid #237755;border-radius:8px;
+  background:#e7f7ee;color:#126443;cursor:pointer
+}
+#exam-summary .exam-material-toggle.exam-circuit-break{background:#ffedd3;color:#9b490e;border-color:#9b490e}
+#exam-summary .exam-material-toggle>span{
+  position:absolute;bottom:2px;left:0;right:0;
+  font-size:clamp(.51rem,2.45vw,.69rem);line-height:1.12;font-weight:900
+}
+#exam-summary .exam-material-toggle:focus-visible{outline:3px solid #2352a6;outline-offset:2px}
+.exam-solution-cell[data-buzzer-on]{background:#dcf5e8;border-radius:8px;color:#096947}
+#exam-summary .exam-listen-buzzer{width:auto;padding:.3rem .65rem;margin:0 0 .35rem}

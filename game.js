@@ -1123,13 +1123,13 @@ function startGame() {
       '<mask id="' + maskId + '"><rect width="192" height="144" fill="white"/>' + symbols.join('') +
       '</mask></defs><g mask="url(#' + maskId + ')">' + paths.join('') + '</g></svg>';
   }
-  function examSolutionDiagram(question, step, caption, {maskId, onSwitch, onBulb, brightness} = {}) {
+  function examSolutionDiagram(question, step, caption, {maskId, onSwitch, onBulb, onMaterial, brightness} = {}) {
     const figure = item('figure','');
     figure.className = 'exam-solution';
     if (brightness) figure.dataset.brightness = brightness;
     const diagram = item('div','');
     diagram.className = 'exam-solution-grid';
-    if (!onSwitch && !onBulb) diagram.setAttribute('aria-hidden','true');
+    if (!onSwitch && !onBulb && !onMaterial) diagram.setAttribute('aria-hidden','true');
     const pattern = {...question.pattern,...step.change};
     const board = Array.from({length:WIDTH * 3},(_, index) => pattern[index] || null);
     const result = analyze(board,Boolean(step.open),WIDTH);
@@ -1153,7 +1153,8 @@ function startGame() {
         const switchControl = onSwitch && part?.kind === 'switch';
         const original = question.pattern[index];
         const bulbControl = onBulb && original?.kind.startsWith('bulb');
-        const cell = item(switchControl || bulbControl ? 'button' : 'span','');
+        const materialControl = onMaterial && (part?.kind === 'wood' || part?.kind === 'graphite');
+        const cell = item(switchControl || bulbControl || materialControl ? 'button' : 'span','');
         const missing = !part && Boolean(original);
         const interrupted = missing || part?.kind === 'wood' || (part?.kind === 'switch' && step.open);
         const linked = connections.get(index);
@@ -1161,12 +1162,18 @@ function startGame() {
         if (part) {
           cell.innerHTML = symbol(part.kind,part.rotation,Boolean(step.open));
           labelExamPart(cell,part.kind);
-          if ((onSwitch || onBulb || brightness) && part.kind.startsWith('bulb')) {
+          if ((onSwitch || onBulb || onMaterial || brightness) && part.kind.startsWith('bulb')) {
             const lit = result.powered.has(index);
             cell.toggleAttribute('data-lit-bulb',lit);
             if (!bulbControl) cell.setAttribute('role','img');
             const light = !lit ? ' ดับ' : brightness === 'series' ? ' สว่างน้อยกว่า' : brightness === 'single' ? ' สว่างกว่า' : ' สว่าง';
             cell.setAttribute('aria-label',PARTS[part.kind][0] + light);
+          }
+          if (onMaterial && part.kind === 'buzzer') {
+            const sounding = result.powered.has(index);
+            cell.toggleAttribute('data-buzzer-on',sounding);
+            cell.setAttribute('role','img');
+            cell.setAttribute('aria-label',sounding ? 'ออดดัง' : 'ออดเงียบ');
           }
           if (linked && part.kind === 'tee') {
             const activeArms = edges.filter((_,direction) => linked.has(neighbor(index,direction,WIDTH,board.length)));
@@ -1200,6 +1207,14 @@ function startGame() {
           if (missing) labelExamPart(cell,original.kind);
           cell.onclick = () => onBulb(index);
         }
+        if (materialControl) {
+          cell.type = 'button';
+          cell.classList.add('exam-material-toggle');
+          cell.dataset.materialIndex = index;
+          cell.setAttribute('aria-label',PARTS[part.kind][0] + ' · แตะสลับตำแหน่ง');
+          cell.append(item('span',PARTS[part.kind][0]));
+          cell.onclick = () => onMaterial(index);
+        }
         diagram.append(cell);
       }
     }
@@ -1228,6 +1243,66 @@ function startGame() {
       const bulbs = [...figure.querySelectorAll('[data-lit-bulb]')].map(cell => cell.getAttribute('aria-label'));
       status.textContent = (open ? 'OFF' : 'ON') + ' · ' + bulbs.join(' · ');
       if (focusSwitch) figure.querySelector('.exam-switch').focus({preventScroll:true});
+    }
+    panel.append(instruction);
+    render();
+    return panel;
+  }
+  function examBuzzerSound() {
+    if (muted || !window.AudioContext) return;
+    try {
+      audio ||= new AudioContext();
+      audio.resume().then(() => {
+        if (muted) return;
+        const now = audio.currentTime;
+        const wave = audio.createOscillator();
+        const volume = audio.createGain();
+        wave.type = 'triangle';
+        wave.frequency.value = 420;
+        volume.gain.setValueAtTime(.07,now);
+        volume.gain.exponentialRampToValueAtTime(.001,now + .32);
+        wave.connect(volume).connect(audio.destination);
+        wave.start(now);
+        wave.stop(now + .32);
+      }).catch(() => {});
+    } catch { /* The diagram still shows whether the buzzer is on. */ }
+  }
+  function interactiveMaterialDiagram(question) {
+    const panel = item('div','');
+    panel.className = 'exam-material-demo';
+    const instruction = item('p','แตะไม้หรือไส้ดินสอในผังเพื่อสลับตำแหน่ง');
+    instruction.className = 'exam-switch-instruction';
+    const status = item('p','');
+    status.className = 'exam-switch-status';
+    status.setAttribute('role','status');
+    const sound = item('button','ฟังเสียงออด');
+    sound.type = 'button';
+    sound.className = 'exam-listen-buzzer';
+    sound.onclick = examBuzzerSound;
+    const [wood,graphite] = ['wood','graphite'].map(kind => Object.keys(question.pattern)
+      .find(index => question.pattern[index].kind === kind));
+    const swapped = {[wood]:question.pattern[graphite],[graphite]:question.pattern[wood]};
+    let exchanged = false;
+    let figure;
+    function render(focusIndex) {
+      const step = exchanged ? {change:swapped} : {};
+      const next = examSolutionDiagram(question,step,'ตัวนำและฉนวนคนละแขนง',{
+        maskId:'exam-flow-material',onMaterial:index => {
+          exchanged = !exchanged;
+          render(index);
+        }
+      });
+      if (figure) figure.replaceWith(next);
+      else panel.append(next,status,sound);
+      figure = next;
+      const lit = Boolean(figure.querySelector('[data-lit-bulb]'));
+      const sounding = Boolean(figure.querySelector('[data-buzzer-on]'));
+      status.textContent = (lit ? 'หลอด A ติด' : 'หลอด A ดับ') + ' · ' + (sounding ? 'ออดดัง' : 'ออดเงียบ');
+      sound.hidden = !sounding || muted;
+      if (focusIndex !== undefined) {
+        figure.querySelector('[data-material-index="' + focusIndex + '"]').focus({preventScroll:true});
+        if (sounding) examBuzzerSound();
+      }
     }
     panel.append(instruction);
     render();
@@ -1315,7 +1390,7 @@ function startGame() {
       return group;
     }
     if (index === 5) group.append(interactiveBrightnessDiagram(question));
-    else group.append(examSolutionDiagram(question,question.steps[0],'ไม้ตัดแขนงหลอด A',{maskId:'exam-flow-' + index}));
+    else group.append(interactiveMaterialDiagram(question));
     return group;
   }
   function showExamSummary(lastAnswer = '') {
