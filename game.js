@@ -465,6 +465,7 @@ function startGame() {
     get('assessment-score').textContent = 'ปฏิบัติ ' + assessmentPassed.size + ' / ' + assessments.length + ' ข้อ';
     get('exam-score').hidden = currentStage().goal !== 'exam';
     get('exam-score').textContent = 'ตะลุยข้อสอบ ' + examPassed.size + '/' + examQuestions.length;
+    get('open-exam-summary').hidden = !examComplete();
   }
   get('stage-select').onchange = event => {
     load(Number(event.target.value));
@@ -1107,6 +1108,23 @@ function startGame() {
       return row;
     }));
   }
+  function examComplete() {
+    return examPassed.size === examQuestions.length;
+  }
+  function showExamSummary(lastAnswer = '') {
+    const explanation = get('exam-summary-answer');
+    explanation.hidden = !lastAnswer;
+    explanation.textContent = lastAnswer ? '✓ ตอบถูก · ' + lastAnswer : '';
+    get('exam-summary-score').textContent = 'ผ่านครบ ' + examPassed.size + ' / ' + examQuestions.length + ' ข้อ';
+    get('exam-summary-list').replaceChildren(...examQuestions.map(question => {
+      const row = item('li','');
+      const status = item('strong','✓ ผ่าน');
+      row.append(item('span',question.title),status);
+      return row;
+    }));
+    get('exam-summary').showModal();
+  }
+  get('open-exam-summary').onclick = () => showExamSummary();
   get('open-exam').onclick = () => {
     const pending = stages.findIndex(stage => stage.goal === 'exam' && !examPassed.has(stage.index));
     load(pending >= 0 ? pending : stages.findIndex(stage => stage.goal === 'exam'));
@@ -1238,7 +1256,9 @@ function startGame() {
       buddy('think', 'ลองนึกถึงผลที่เห็นตอนทดสอบวงจร แล้วเลือกอีกครั้งนะ');
       return;
     }
-    if (stage.goal === 'exam') {
+    const exam = stage.goal === 'exam';
+    const previouslyComplete = exam && examComplete();
+    if (exam) {
       examPassed.add(stage.index);
       save();
     }
@@ -1250,13 +1270,29 @@ function startGame() {
     }
     [...get('options').children].forEach(option => { option.disabled = true; });
     button.dataset.tone = 'right';
-    const exam = stage.goal === 'exam';
-    showStagePassed(stage.explain,exam ? 'ตอบถูก' : 'ผ่านด่านแล้ว',
-      !exam || stage.index < examQuestions.length - 1);
-    buddy('happy', passed === stageCount ? 'เก่งมาก! ผ่านครบทุกด่านแล้ว' : 'ติ๊ง! ตอบถูกแล้ว');
+    if (exam && examComplete()) get('next').textContent = 'ดูสรุปผล';
+    showStagePassed(stage.explain,exam ? 'ตอบถูก' : 'ผ่านด่านแล้ว');
+    buddy('happy', exam && examComplete() ? 'เก่งมาก! ตะลุยข้อสอบครบทั้งหกข้อแล้ว' :
+      passed === stageCount ? 'เก่งมาก! ผ่านครบทุกด่านแล้ว' : 'ติ๊ง! ตอบถูกแล้ว');
     renderNav();
+    if (exam && !previouslyComplete && examComplete()) {
+      presentQuestion(false);
+      showExamSummary(stage.explain);
+    }
   }
   get('next').onclick = () => {
+    if (currentStage().goal === 'exam') {
+      if (examComplete()) {
+        presentQuestion(false);
+        showExamSummary();
+      } else {
+        const pending = (stage,index) => stage.goal === 'exam' && index !== current && !examPassed.has(stage.index);
+        const later = stages.findIndex((stage,index) => index > current && pending(stage,index));
+        load(later >= 0 ? later : stages.findIndex(pending));
+        window.scrollTo(0,0);
+      }
+      return;
+    }
     if (current === stageCount - 1) {
       hideQuestion();
       get('make-award').focus();

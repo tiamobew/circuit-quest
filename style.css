@@ -635,3 +635,16 @@ footer p + p{margin-top:.2rem}
   background:#116b45;border-color:#08472c;color:#fff;font-size:1rem;font-weight:850
 }
 #next[data-stage-next]:focus-visible{outline:3px solid #234c9a;outline-offset:2px}
+
+#open-exam-summary{color:#075537;background:#e2f8eb;border-color:#63a887;font-weight:800}
+#exam-summary{width:min(100% - 1rem,540px);max-height:calc(100dvh - 1rem);overflow:auto;padding:clamp(.75rem,4vw,1.4rem);border:2px solid #59a480;border-radius:16px;background:#f3fcf6;color:#123e2e}
+#exam-summary::backdrop{background:#142c56a6}
+#exam-summary h2{font-size:clamp(1.18rem,5vw,1.55rem);margin:.25rem 0}
+#exam-summary-score{font-size:1.18rem;font-weight:900;color:#0a5e3c;margin:.35rem 0 .65rem}
+#exam-summary-answer{background:#d8f5e5;border-radius:8px;padding:.35rem .55rem;margin:0 0 .55rem}
+#exam-summary-list{margin:0;padding-left:1.55rem}
+#exam-summary-list li{padding:.3rem .1rem;border-bottom:1px solid #b7dfc9}
+#exam-summary-list strong{display:inline-block;margin-inline-start:.45rem;color:#0a603d;white-space:nowrap}
+#exam-summary form{margin:.65rem 0 0}
+#exam-summary button{width:100%;min-height:44px;background:#116b45;color:white;border-color:#08472c;font-weight:800}
+@media(max-width:640px){#open-exam-summary{grid-column:1/-1;justify-self:start}}

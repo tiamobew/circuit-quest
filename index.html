@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400..900&amp;display=swap">
-<link rel="stylesheet" href="style.css?v=38">
-<script src="game.js?v=38" defer></script>
+<link rel="stylesheet" href="style.css?v=39">
+<script src="game.js?v=39" defer></script>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="logo">⚡</span> เมืองจิ๋ว พลังไฟ <div id="brand-buddy"></div></div><div class="session"><span id="player"></span><span id="timer" role="timer" hidden>00:00</span><button id="sound" aria-pressed="true">🔊 เสียง</button><button id="change-player" hidden>เปลี่ยนผู้เล่น</button></div></header>
@@ -40,6 +40,7 @@
 <span id="assessment-score">ปฏิบัติ 0 / 3 ข้อ</span>
 <button id="open-exam" type="button">ตะลุยข้อสอบ</button>
 <span id="exam-score" hidden></span>
+<button id="open-exam-summary" type="button" aria-haspopup="dialog" hidden>ดูสรุปผลข้อสอบ</button>
 <div class="stage-progress">
 <p id="progress" role="status">ผ่าน 0/9 ด่าน · ทำแล้ว 0% · เหลือ 100%</p>
 <progress id="progress-meter" aria-label="ความคืบหน้าด่านฝึก" max="9" value="0"></progress>
@@ -113,6 +114,13 @@
 <canvas id="certificate-print" width="1800" height="1200" aria-hidden="true"></canvas>
 <dialog id="question-dialog" aria-labelledby="question">
 <div class="question-banner">⚡ ต่อวงจรสำเร็จ!</div>
+</dialog>
+<dialog id="exam-summary" aria-labelledby="exam-summary-title">
+<p id="exam-summary-answer" hidden></p>
+<h2 id="exam-summary-title">สรุปผลตะลุยข้อสอบ</h2>
+<p id="exam-summary-score"></p>
+<ol id="exam-summary-list"></ol>
+<form method="dialog"><button type="submit" autofocus>ปิดสรุปผล</button></form>
 </dialog>
 </body>
 </html>
